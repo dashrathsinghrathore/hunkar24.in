@@ -1,0 +1,721 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Trusted administrator account record authorized to manage Hunkar 24 content.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "createdAt", "updatedAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private authenticated reader profile containing email and display metadata.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254
+        },
+        "photoUrl": {
+          "type": "string",
+          "maxLength": 2048
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "email", "createdAt", "updatedAt"]
+    },
+    "UserBookmark": {
+      "title": "UserBookmark",
+      "description": "Saved article reference owned by a specific authenticated reader.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "articleId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "articleId", "createdAt"]
+    },
+    "Article": {
+      "title": "Article",
+      "description": "News article published or drafted by Hunkar 24 editorial administrators.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "headline": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 300
+        },
+        "slug": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 200
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "content": {
+          "type": "string",
+          "maxLength": 50000
+        },
+        "category": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "district": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "tehsil": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "village": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "mainImage": {
+          "type": "string",
+          "maxLength": 2048
+        },
+        "imageCaption": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "imageSource": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "imageAlt": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "status": {
+          "type": "string",
+          "enum": ["published", "draft", "scheduled"]
+        },
+        "views": {
+          "type": "number"
+        },
+        "likesCount": {
+          "type": "number"
+        },
+        "readingTimeMinutes": {
+          "type": "number"
+        },
+        "isBreaking": {
+          "type": "boolean"
+        },
+        "isHero": {
+          "type": "boolean"
+        },
+        "isExclusive": {
+          "type": "boolean"
+        },
+        "tags": {
+          "type": "array",
+          "description": "Up to 20 topic tags."
+        },
+        "galleryImages": {
+          "type": "array",
+          "description": "Up to 10 image URLs."
+        },
+        "videoUrl": {
+          "type": "string",
+          "maxLength": 2048
+        },
+        "sourceName": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "sourceUrl": {
+          "type": "string",
+          "maxLength": 2048
+        },
+        "authorId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "publishedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "headline", "slug", "summary", "content", "category", "mainImage", "status", "authorId", "views", "likesCount", "readingTimeMinutes", "tags", "createdAt", "updatedAt"]
+    },
+    "ArticleLike": {
+      "title": "ArticleLike",
+      "description": "Per-user like record under a published article.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "articleId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "articleId", "createdAt"]
+    },
+    "BreakingNewsItem": {
+      "title": "BreakingNewsItem",
+      "description": "Breaking news ticker banner item controlled by editorial admins.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 500
+        },
+        "category": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "linkArticleId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "linkUrl": {
+          "type": "string",
+          "maxLength": 2048
+        },
+        "isActive": {
+          "type": "boolean"
+        },
+        "priority": {
+          "type": "number"
+        },
+        "authorId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "text", "isActive", "priority", "authorId", "createdAt", "updatedAt"]
+    },
+    "AdvertisementCampaign": {
+      "title": "AdvertisementCampaign",
+      "description": "Admin-managed advertisement campaign displayed on public pages once approved and active.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "campaignTitle": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "advertiserName": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "placement": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 2048
+        },
+        "logoUrl": {
+          "type": "string",
+          "maxLength": 2048
+        },
+        "targetUrl": {
+          "type": "string",
+          "maxLength": 2048
+        },
+        "desktopVisible": {
+          "type": "boolean"
+        },
+        "mobileVisible": {
+          "type": "boolean"
+        },
+        "impressions": {
+          "type": "number"
+        },
+        "clicks": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "paused", "expired"]
+        },
+        "startDate": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "endDate": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "pricingInr": {
+          "type": "number"
+        },
+        "approved": {
+          "type": "boolean"
+        },
+        "createdByAdmin": {
+          "type": "boolean"
+        },
+        "authorId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "campaignTitle", "advertiserName", "placement", "imageUrl", "targetUrl", "desktopVisible", "mobileVisible", "impressions", "clicks", "status", "startDate", "endDate", "pricingInr", "approved", "createdByAdmin", "authorId", "createdAt", "updatedAt"]
+    },
+    "PublicNewsSubmission": {
+      "title": "PublicNewsSubmission",
+      "description": "Citizen-submitted news tip containing private contact PII restricted to submitter and admins.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "headline": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 300
+        },
+        "description": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10000
+        },
+        "district": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "tehsil": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "village": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "imageUrls": {
+          "type": "array",
+          "description": "Up to 5 submitted image URLs."
+        },
+        "videoUrl": {
+          "type": "string",
+          "maxLength": 2048
+        },
+        "submitterName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "mobile": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "whatsapp": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 254
+        },
+        "consentGiven": {
+          "type": "boolean"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "approved", "rejected", "changes_requested"]
+        },
+        "adminNotes": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "approvedArticleId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "ownerId", "headline", "description", "district", "tehsil", "imageUrls", "submitterName", "mobile", "whatsapp", "consentGiven", "status", "createdAt", "updatedAt"]
+    },
+    "BusinessPromotionRequest": {
+      "title": "BusinessPromotionRequest",
+      "description": "Business promotion inquiry containing private contact PII restricted to owner and admins.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "businessName": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "contactPerson": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "mobile": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "whatsapp": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 254
+        },
+        "category": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 5000
+        },
+        "preferredPlacement": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "campaignDurationDays": {
+          "type": "number"
+        },
+        "budgetInr": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "approved", "rejected"]
+        },
+        "paymentStatus": {
+          "type": "string",
+          "enum": ["pending", "completed", "failed", "refunded"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "ownerId", "businessName", "contactPerson", "mobile", "whatsapp", "category", "title", "description", "preferredPlacement", "campaignDurationDays", "budgetInr", "status", "paymentStatus", "createdAt", "updatedAt"]
+    },
+    "CategoryItem": {
+      "title": "CategoryItem",
+      "description": "Public news navigation category.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "nameHi": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "nameEn": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "slug": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "order": {
+          "type": "number"
+        },
+        "isVisible": {
+          "type": "boolean"
+        },
+        "authorId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "nameHi", "nameEn", "slug", "order", "isVisible", "authorId", "createdAt", "updatedAt"]
+    },
+    "VideoNewsItem": {
+      "title": "VideoNewsItem",
+      "description": "Video bulletin record managed by editorial admins.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "videoUrl": {
+          "type": "string",
+          "maxLength": 2048
+        },
+        "thumbnailUrl": {
+          "type": "string",
+          "maxLength": 2048
+        },
+        "category": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "duration": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "views": {
+          "type": "number"
+        },
+        "source": {
+          "type": "string",
+          "enum": ["youtube", "instagram", "direct"]
+        },
+        "authorId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "title", "videoUrl", "thumbnailUrl", "category", "duration", "views", "source", "authorId", "createdAt", "updatedAt"]
+    },
+    "PhotoGalleryAlbum": {
+      "title": "PhotoGalleryAlbum",
+      "description": "Photo gallery album managed by editorial admins.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "coverImage": {
+          "type": "string",
+          "maxLength": 2048
+        },
+        "category": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "photoCount": {
+          "type": "number"
+        },
+        "authorId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "title", "description", "coverImage", "category", "photoCount", "authorId", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Trusted administrator registry. Read by self or admin; managed by admins."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profiles isolated to the owner and admins."
+    },
+    "/users/{userId}/bookmarks/{articleId}": {
+      "schema": { "$ref": "#/entities/UserBookmark" },
+      "description": "Per-user saved article bookmarks."
+    },
+    "/articles/{articleId}": {
+      "schema": { "$ref": "#/entities/Article" },
+      "description": "Published news articles (public read) and drafts/scheduled items (admin only)."
+    },
+    "/articles/{articleId}/likes/{userId}": {
+      "schema": { "$ref": "#/entities/ArticleLike" },
+      "description": "Authenticated user likes for published articles."
+    },
+    "/breaking_news/{itemId}": {
+      "schema": { "$ref": "#/entities/BreakingNewsItem" },
+      "description": "Breaking news ticker items."
+    },
+    "/advertisements/{adId}": {
+      "schema": { "$ref": "#/entities/AdvertisementCampaign" },
+      "description": "Advertisement campaigns visible publicly only when active and approved."
+    },
+    "/submissions/{submissionId}": {
+      "schema": { "$ref": "#/entities/PublicNewsSubmission" },
+      "description": "Citizen news submissions containing private contact PII."
+    },
+    "/promotion_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/BusinessPromotionRequest" },
+      "description": "Business promotion inquiries containing private contact PII."
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/CategoryItem" },
+      "description": "Public news categories."
+    },
+    "/videos/{videoId}": {
+      "schema": { "$ref": "#/entities/VideoNewsItem" },
+      "description": "Video bulletins."
+    },
+    "/galleries/{galleryId}": {
+      "schema": { "$ref": "#/entities/PhotoGalleryAlbum" },
+      "description": "Photo gallery albums."
+    }
+  }
+}

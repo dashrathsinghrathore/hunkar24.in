@@ -48,6 +48,30 @@ import {
   seedFirebaseIfEmpty,
   isFirebaseConfigured
 } from '../lib/firebaseClient';
+import {
+  subscribePublishedArticles,
+  subscribeActiveBreaking,
+  subscribeActiveAds,
+  subscribeVisibleCategories,
+  subscribeVideos,
+  subscribeGalleries,
+  saveArticleToFirestore,
+  deleteArticleFromFirestore,
+  saveBreakingToFirestore,
+  deleteBreakingFromFirestore,
+  saveAdToFirestore,
+  deleteAdFromFirestore,
+  saveCategoryToFirestore,
+  deleteCategoryFromFirestore,
+  saveVideoToFirestore,
+  deleteVideoFromFirestore,
+  saveGalleryToFirestore,
+  saveSubmissionToFirestore,
+  savePromotionToFirestore,
+  migrateAllExistingDataToFirestore,
+  signOutFirebase,
+  MigrationSummary,
+} from '../lib/firebase';
 import { safeLocalStorageGet, safeLocalStorageSet } from '../utils/storageUtils';
 import {
   deduplicateArticlesList,
@@ -189,6 +213,10 @@ interface NewsContextType {
   fetchAutoNewsNow: () => Promise<{ success: boolean; stats?: any; error?: string }>;
   approveAutoArticle: (id: string, customData?: Partial<Article>) => Promise<boolean>;
   rejectAutoArticle: (id: string, reason: string) => Promise<boolean>;
+
+  // New Firebase Cloud Firestore Sync & One-Click Full Migration
+  firestoreLiveConnected: boolean;
+  syncAllDataToFirebase: () => Promise<MigrationSummary>;
 }
 
 const NewsContext = createContext<NewsContextType | undefined>(undefined);
@@ -204,8 +232,14 @@ export const NewsProvider: React.FC<{ children: React.ReactNode }> = ({ children
     new Set(safeLocalStorageGet<string[]>('hunkar24_deleted_ad_ids', []) || [])
   );
 
-  // Load state from safe storage or use initial seed data with strict deduplication
+  const EDITION_KEY = 'hunkar24_edition_v5_dec2026';
+  const isFreshEditionBoot = typeof window !== 'undefined' && localStorage.getItem(EDITION_KEY) !== 'active';
+
+  // Load state from safe storage or use fresh Dec 2026 edition
   const [articles, setArticles] = useState<Article[]>(() => {
+    if (isFreshEditionBoot) {
+      return deduplicateArticlesList(INITIAL_ARTICLES.map(sanitizeArticleRecord));
+    }
     const raw = safeLocalStorageGet<Article[]>('hunkar24_articles', INITIAL_ARTICLES);
     const storedList = Array.isArray(raw) && raw.length > 0 ? raw : [];
     const deletedSet = deletedArticleIdsRef.current;
@@ -232,38 +266,15 @@ export const NewsProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
     }
 
-    const guaranteedIds = [
-      'art-katar-chhoti-bus-stand-20261112',
-      'art-amarsar-road-bike-accident-20261110',
-      'art-aadhaar-voter-id-scheme-2026',
-      'art-rajasthan-panchayat-polls-chaturth-2026',
-      'art-sikar-zila-parishad-politics-2026',
-      'art-nagaur-lakshmi-puja-viral-video-2026',
-      'art-22',
-      'art-board-exam-course-incomplete-2027',
-      'art-katar-kabaddi-2026'
-    ];
-    for (const id of guaranteedIds) {
-      if (deletedSet.has(id)) continue;
-      const art = INITIAL_ARTICLES.find(a => a.id === id);
-      if (art && !map.has(art.id)) {
-        map.set(art.id, sanitizeArticleRecord(art));
-      }
-    }
-
     const list = Array.from(map.values());
-    const sanitized = list.map(a =>
-      sanitizeArticleRecord({
-        ...a,
-        views: a.views && a.views > 500 ? 0 : a.views || 0,
-        likesCount: a.likesCount && a.likesCount > 50 ? 0 : a.likesCount || 0
-      })
-    );
-    sanitized.sort((a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime());
-    return deduplicateArticlesList(sanitized);
+    list.sort((a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime());
+    return deduplicateArticlesList(list);
   });
 
   const [breakingNews, setBreakingNews] = useState<BreakingNewsItem[]>(() => {
+    if (isFreshEditionBoot) {
+      return deduplicateBreakingNews(INITIAL_BREAKING_NEWS);
+    }
     const raw = safeLocalStorageGet<BreakingNewsItem[]>('hunkar24_breaking', INITIAL_BREAKING_NEWS);
     const storedBreaking = Array.isArray(raw) && raw.length > 0 ? raw : [];
     const deletedBrkSet = deletedBreakingIdsRef.current;
@@ -273,14 +284,6 @@ export const NewsProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
     for (const b of storedBreaking) {
       if (b && !deletedBrkSet.has(b.id)) bMap.set(b.id, b);
-    }
-    const boardExamBrk = INITIAL_BREAKING_NEWS.find(b => b.id === 'brk-board-exam-2027-incomplete');
-    if (boardExamBrk && !deletedBrkSet.has(boardExamBrk.id)) {
-      bMap.set(boardExamBrk.id, boardExamBrk);
-    }
-    const katarBrk = INITIAL_BREAKING_NEWS.find(b => b.id === 'brk-katar-kabaddi-1');
-    if (katarBrk && !deletedBrkSet.has(katarBrk.id)) {
-      bMap.set(katarBrk.id, katarBrk);
     }
     const mergedB = Array.from(bMap.values());
     mergedB.sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
@@ -506,26 +509,14 @@ export const NewsProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   useEffect(() => {
-    // Master Requirement: Strict deduplication migration v4 (purges duplicate news and keeps only 1 canonical copy)
-    const DEDUP_MIGRATION_KEY = 'hunkar24_strict_dedup_purge_v4';
-    if (!localStorage.getItem(DEDUP_MIGRATION_KEY)) {
-      setArticles(prevArticles => {
-        // Remove synthetic duplicate articles and deduplicate strictly
-        const filtered = prevArticles.filter(a => !a.id.startsWith('art-brk-'));
-        const clean = deduplicateArticlesList(filtered.length > 0 ? filtered : prevArticles);
-        safeLocalStorageSet('hunkar24_articles', clean);
-        return clean;
-      });
-
-      // Deduplicate breaking news
-      setBreakingNews(prevBreaking => {
-        const cleanBreaking = deduplicateBreakingNews(prevBreaking).slice(0, 6);
-        safeLocalStorageSet('hunkar24_breaking', cleanBreaking);
-        return cleanBreaking;
-      });
-
-      localStorage.setItem(DEDUP_MIGRATION_KEY, 'completed');
-      console.log('[Hunkar 24] Master deduplication v4 completed: Pure unique articles guaranteed.');
+    // One-time refresh to fresh December 2026 edition
+    if (localStorage.getItem(EDITION_KEY) !== 'active') {
+      safeLocalStorageSet('hunkar24_articles', INITIAL_ARTICLES.map(sanitizeArticleRecord));
+      safeLocalStorageSet('hunkar24_breaking', INITIAL_BREAKING_NEWS);
+      safeLocalStorageSet('hunkar24_galleries', INITIAL_GALLERIES);
+      localStorage.removeItem('hunkar24_deleted_article_ids');
+      localStorage.removeItem('hunkar24_deleted_breaking_ids');
+      localStorage.setItem(EDITION_KEY, 'active');
     }
 
     syncAutoNewsApproved();
@@ -1095,6 +1086,103 @@ export const NewsProvider: React.FC<{ children: React.ReactNode }> = ({ children
     };
   }, []);
 
+  const [firestoreLiveConnected, setFirestoreLiveConnected] = useState(false);
+
+  // Cloud Firestore Real-Time Live Sync (bounded onSnapshot listeners — instant multi-device sync without redeploy)
+  useEffect(() => {
+    const unsubArticles = subscribePublishedArticles((fsArticles) => {
+      setFirestoreLiveConnected(true);
+      setLastSyncTime(new Date().toLocaleTimeString('hi-IN'));
+      if (fsArticles.length > 0) {
+        const deletedSet = deletedArticleIdsRef.current;
+        setArticles(prev => {
+          const map = new Map<string, Article>();
+          for (const a of prev) {
+            if (!deletedSet.has(a.id)) map.set(a.id, sanitizeArticleRecord(a));
+          }
+          for (const fa of fsArticles) {
+            if (!deletedSet.has(fa.id)) map.set(fa.id, sanitizeArticleRecord(fa));
+          }
+          const merged = Array.from(map.values());
+          merged.sort((a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime());
+          return deduplicateArticlesList(merged);
+        });
+      }
+    });
+
+    const unsubBreaking = subscribeActiveBreaking((fsBreaking) => {
+      if (fsBreaking.length > 0) {
+        const deletedBrkSet = deletedBreakingIdsRef.current;
+        const filtered = fsBreaking.filter(b => b && !deletedBrkSet.has(b.id));
+        if (filtered.length > 0) {
+          setBreakingNews(prev => deduplicateBreakingNews([...filtered, ...prev]));
+        }
+      }
+    });
+
+    const unsubAds = subscribeActiveAds((fsAds) => {
+      if (fsAds.length > 0) {
+        const deletedAds = deletedAdIdsRef.current;
+        const validAds = fsAds.filter(a => a && !a.isDemo && a.approved && a.createdByAdmin && !deletedAds.has(a.id));
+        if (validAds.length > 0) {
+          setAdvertisements(prev => {
+            const map = new Map<string, AdvertisementCampaign>();
+            for (const p of prev) {
+              if (!deletedAds.has(p.id)) map.set(p.id, p);
+            }
+            for (const ad of validAds) map.set(ad.id, ad);
+            return Array.from(map.values());
+          });
+        }
+      }
+    });
+
+    const unsubCategories = subscribeVisibleCategories((fsCats) => {
+      if (fsCats.length > 0) {
+        setCategories(prev => {
+          const map = new Map<string, CategoryItem>();
+          for (const c of prev) map.set(c.id, c);
+          for (const fc of fsCats) map.set(fc.id, fc);
+          return Array.from(map.values()).sort((a, b) => a.order - b.order);
+        });
+      }
+    });
+
+    const unsubVideos = subscribeVideos((fsVideos) => {
+      if (fsVideos.length > 0) {
+        setVideos(prev => {
+          const map = new Map<string, VideoNewsItem>();
+          for (const v of prev) map.set(v.id, v);
+          for (const fv of fsVideos) map.set(fv.id, fv);
+          return Array.from(map.values());
+        });
+      }
+    });
+
+    const unsubGalleries = subscribeGalleries((fsGalleries) => {
+      if (fsGalleries.length > 0) {
+        setGalleries(prev => {
+          const map = new Map<string, PhotoGalleryAlbum>();
+          for (const g of prev) map.set(g.id, g);
+          for (const fg of fsGalleries) {
+            const existing = map.get(fg.id);
+            map.set(fg.id, existing ? { ...existing, ...fg, photos: existing.photos } : fg);
+          }
+          return Array.from(map.values());
+        });
+      }
+    });
+
+    return () => {
+      unsubArticles();
+      unsubBreaking();
+      unsubAds();
+      unsubCategories();
+      unsubVideos();
+      unsubGalleries();
+    };
+  }, []);
+
   const fetchAutoNewsNow = async (): Promise<{ success: boolean; stats?: any; error?: string }> => {
     try {
       // 1. First, attempt backend fetch if fullstack server is running
@@ -1276,6 +1364,7 @@ export const NewsProvider: React.FC<{ children: React.ReactNode }> = ({ children
       };
       setBreakingNews(prev => [autoBulletin, ...prev.filter(b => b.text !== autoBulletin.text && b.linkArticleId !== newArticle.id)]);
       saveBreakingNewsToFirebase(autoBulletin);
+      saveBreakingToFirestore(autoBulletin).catch(() => {});
       const clientB = getSupabase();
       if (clientB) {
         Promise.resolve(
@@ -1348,6 +1437,7 @@ export const NewsProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
 
     saveArticleToFirebase(newArticle);
+    saveArticleToFirestore(newArticle).catch(() => {});
 
     safeFetchJson('/api/articles', {
       method: 'POST',
@@ -1458,6 +1548,10 @@ export const NewsProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
 
     updateArticleInFirebase(id, cleanUpdates);
+    const mergedUpdated = articles.find(a => a.id === id);
+    if (mergedUpdated) {
+      saveArticleToFirestore({ ...mergedUpdated, ...cleanUpdates }).catch(() => {});
+    }
     logAction('लेख संशोधित', 'News Management', `समाचार आईडी ${id} अद्यतित किया गया`);
   };
 
@@ -1496,6 +1590,7 @@ export const NewsProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
 
     deleteArticleFromFirebase(id);
+    deleteArticleFromFirestore(id).catch(() => {});
     logAction('लेख विलोपित', 'News Management', `समाचार हटाया गया: ${target?.headline || id}`);
   };
 
@@ -1578,6 +1673,7 @@ export const NewsProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
 
     saveBreakingNewsToFirebase(item);
+    saveBreakingToFirestore(item).catch(() => {});
     logAction('ब्रेकिंग न्यूज़ जोड़ी गई', 'Breaking News', text);
   };
 
@@ -1615,6 +1711,7 @@ export const NewsProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     if (updatedItem) {
       saveBreakingNewsToFirebase(updatedItem);
+      saveBreakingToFirestore(updatedItem).catch(() => {});
     }
   };
 
@@ -1641,6 +1738,7 @@ export const NewsProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
 
     deleteBreakingNewsFromFirebase(id);
+    deleteBreakingFromFirestore(id).catch(() => {});
   };
 
   // Categories
@@ -1654,15 +1752,26 @@ export const NewsProvider: React.FC<{ children: React.ReactNode }> = ({ children
       syncStateKeyToServer('categories', next);
       return next;
     });
+    saveCategoryToFirestore(newCat).catch(() => {});
     logAction('श्रेणी जोड़ी गई', 'Categories', cat.nameHi);
   };
 
   const updateCategory = (id: string, updates: Partial<CategoryItem>) => {
+    let updatedCat: CategoryItem | undefined;
     setCategories(prev => {
-      const next = prev.map(cat => (cat.id === id ? { ...cat, ...updates } : cat));
+      const next = prev.map(cat => {
+        if (cat.id === id) {
+          updatedCat = { ...cat, ...updates };
+          return updatedCat;
+        }
+        return cat;
+      });
       syncStateKeyToServer('categories', next);
       return next;
     });
+    if (updatedCat) {
+      saveCategoryToFirestore(updatedCat).catch(() => {});
+    }
   };
 
   const deleteCategory = (id: string) => {
@@ -1671,6 +1780,7 @@ export const NewsProvider: React.FC<{ children: React.ReactNode }> = ({ children
       syncStateKeyToServer('categories', next);
       return next;
     });
+    deleteCategoryFromFirestore(id).catch(() => {});
   };
 
   // Citizen Submissions
@@ -1688,6 +1798,7 @@ export const NewsProvider: React.FC<{ children: React.ReactNode }> = ({ children
       syncStateKeyToServer('submissions', next);
       return next;
     });
+    saveSubmissionToFirestore(newSubmission).catch(() => {});
     logAction('नागरिक समाचार प्रस्तुत', 'Public Submissions', `${sub.submitterName} द्वारा: ${sub.headline}`);
     return trackingId;
   };
@@ -1761,6 +1872,7 @@ export const NewsProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }).catch(() => {});
 
     saveAdvertisementToFirebase(newAd);
+    saveAdToFirestore(newAd).catch(() => {});
 
     const client = getSupabase();
     if (client) {
@@ -1810,6 +1922,7 @@ export const NewsProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     if (updatedAd) {
       saveAdvertisementToFirebase(updatedAd);
+      saveAdToFirestore(updatedAd).catch(() => {});
       const client = getSupabase();
       if (client) {
         Promise.resolve(
@@ -1830,6 +1943,7 @@ export const NewsProvider: React.FC<{ children: React.ReactNode }> = ({ children
       body: JSON.stringify({ action: 'delete', adId: id })
     }).catch(() => {});
     deleteAdvertisementFromFirebase(id);
+    deleteAdFromFirestore(id).catch(() => {});
     const client = getSupabase();
     if (client) {
       Promise.resolve(
@@ -1877,6 +1991,7 @@ export const NewsProvider: React.FC<{ children: React.ReactNode }> = ({ children
       syncStateKeyToServer('promotionRequests', next);
       return next;
     });
+    savePromotionToFirestore(newReq).catch(() => {});
     logAction('व्यापार प्रचार आवेदन', 'Promotion Requests', `${req.businessName} द्वारा`);
     return id;
   };
@@ -1916,6 +2031,7 @@ export const NewsProvider: React.FC<{ children: React.ReactNode }> = ({ children
       syncStateKeyToServer('videos', next);
       return next;
     });
+    saveVideoToFirestore(newVid).catch(() => {});
   };
 
   const deleteVideo = (id: string) => {
@@ -1924,6 +2040,7 @@ export const NewsProvider: React.FC<{ children: React.ReactNode }> = ({ children
       syncStateKeyToServer('videos', next);
       return next;
     });
+    deleteVideoFromFirestore(id).catch(() => {});
     logAction('वीडियो विलोपित', 'Video News', `वीडियो आईडी ${id} हटाया गया`);
   };
 
@@ -1949,6 +2066,7 @@ export const NewsProvider: React.FC<{ children: React.ReactNode }> = ({ children
       syncStateKeyToServer('galleries', next);
       return next;
     });
+    saveGalleryToFirestore(newGal).catch(() => {});
   };
 
   // Reporters
@@ -2007,7 +2125,28 @@ export const NewsProvider: React.FC<{ children: React.ReactNode }> = ({ children
     sessionStorage.removeItem('hunkar24_admin_user');
     localStorage.removeItem('hunkar24_user');
     fetch('/api/admin/logout', { method: 'POST' }).catch(() => {});
+    signOutFirebase().catch(() => {});
     logAction('लॉगआउट', 'Authentication', 'प्रशासक सत्र समाप्त किया गया');
+  };
+
+  const syncAllDataToFirebase = async (): Promise<MigrationSummary> => {
+    const summary = await migrateAllExistingDataToFirestore({
+      articles,
+      breakingNews,
+      categories,
+      advertisements,
+      videos,
+      galleries,
+    });
+    if (summary.success) {
+      setLastSyncTime(new Date().toLocaleTimeString('hi-IN'));
+      logAction(
+        'Firebase पूर्ण ट्रांसफ़र',
+        'Database',
+        `सफल: लेख ${summary.created.articles}, ब्रेकिंग ${summary.created.breaking}, श्रेणी ${summary.created.categories}, विज्ञापन ${summary.created.ads}, वीडियो ${summary.created.videos}, गैलरी ${summary.created.galleries} (पहले से सहेजे: ${summary.skippedExisting})`
+      );
+    }
+    return summary;
   };
 
   const toggleTheme = () => {
@@ -2090,7 +2229,9 @@ export const NewsProvider: React.FC<{ children: React.ReactNode }> = ({ children
         syncAutoNewsApproved,
         fetchAutoNewsNow,
         approveAutoArticle,
-        rejectAutoArticle
+        rejectAutoArticle,
+        firestoreLiveConnected,
+        syncAllDataToFirebase,
       }}
     >
       {children}

@@ -1,143 +1,188 @@
-import React from 'react';
-import { ArrowRight, Share2, Sparkles } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { ArrowRight, Share2, Volume2, VolumeX } from 'lucide-react';
 import { useNews } from '../../context/NewsContext';
-import { ArticleCard } from './ArticleCard';
 import { SITE_CONFIG } from '../../config/siteConfig';
 import { SafeImage } from '../common/SafeImage';
+import { estimateReadingTime, sanitizeHeadline, sanitizeSummary } from '../../utils/newsUtils';
+import { Article } from '../../types';
 
 export const HeroSection: React.FC = () => {
   const { articles, setActiveArticle } = useNews();
+  const [isSpeaking, setIsSpeaking] = useState(false);
 
-  // Always show the freshest published article at #1 Lead Story & #1 in Quick Bulletin
   const publishedArticles = articles.filter(a => a.status === 'published');
   const leadStory = publishedArticles[0];
-  const secondaryStories = publishedArticles.slice(1, 3);
-  const fastUpdates = [leadStory, ...publishedArticles.slice(3, 6)].filter(Boolean);
+  const headlineStack = publishedArticles.slice(1, 6);
+
+  useEffect(() => {
+    return () => {
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    };
+  }, [leadStory?.id]);
 
   if (!leadStory) return null;
 
-  const handleOpenLead = () => {
-    setActiveArticle(leadStory);
+  const leadTitle = sanitizeHeadline(leadStory.headline);
+  const leadSummary = sanitizeSummary(leadStory.summary, leadTitle, leadStory.category);
+  const leadReadTime = estimateReadingTime(leadStory.content, leadStory.summary, leadStory.readingTimeMinutes);
+
+  const handleOpenArticle = (article: Article) => {
+    setActiveArticle(article);
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleToggleLeadAudio = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+
+    if (isSpeaking) {
+      window.speechSynthesis.cancel();
+      setIsSpeaking(false);
+      return;
+    }
+
+    window.speechSynthesis.cancel();
+    const text = `${leadTitle}। ${leadSummary}`;
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = 'hi-IN';
+    utterance.rate = 0.92;
+    utterance.onend = () => setIsSpeaking(false);
+    utterance.onerror = () => setIsSpeaking(false);
+    window.speechSynthesis.speak(utterance);
+    setIsSpeaking(true);
   };
 
   const handleWhatsAppShare = (e: React.MouseEvent) => {
     e.stopPropagation();
-    const baseUrl = typeof window !== 'undefined' && window.location?.origin ? window.location.origin : SITE_CONFIG.currentSiteUrl;
-    const shareText = `*${leadStory.headline}*\n\n${leadStory.summary.slice(0, 120)}...\n\nपूरी खबर पढ़ें हुंकार 24 पर:\n${baseUrl}/news/${leadStory.slug}`;
+    const baseUrl =
+      typeof window !== 'undefined' && window.location?.origin
+        ? window.location.origin
+        : SITE_CONFIG.currentSiteUrl;
+    const shareText = `*${leadTitle}*\n\n${leadSummary.slice(0, 120)}...\n\nपूरी खबर पढ़ें हुंकार 24 पर:\n${baseUrl}/news/${leadStory.slug}`;
     window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(shareText)}`, '_blank');
   };
 
+  const formatHindiDate = (isoString: string) => {
+    try {
+      const date = new Date(isoString);
+      const months = ['जनवरी', 'फरवरी', 'मार्च', 'अप्रैल', 'मई', 'जून', 'जुलाई', 'अगस्त', 'सितंबर', 'अक्टूबर', 'नवंबर', 'दिसंबर'];
+      return `${date.getDate()} ${months[date.getMonth()]} ${date.getFullYear()}`;
+    } catch {
+      return 'आज';
+    }
+  };
+
   return (
-    <section className="mb-8">
-      {/* 3-Tier Grid Layout */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Tier 1: Dominant Lead Story (7 cols on Desktop) */}
-        <div className="lg:col-span-7 flex flex-col">
-          <div
-            onClick={handleOpenLead}
-            className="group cursor-pointer rounded-xl overflow-hidden border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 hover:shadow-lg transition-all flex-1 flex flex-col"
-          >
-            {/* Visual Box */}
-            <div className="aspect-16/10 sm:aspect-16/9 relative overflow-hidden bg-stone-100 dark:bg-stone-800">
-              <SafeImage
-                src={leadStory.mainImage}
-                alt={leadStory.headline}
-                category={leadStory.category}
-                district={leadStory.district}
-                className="w-full h-full transition-transform duration-500 group-hover:scale-105"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-              
-              <div className="absolute top-3 left-3 flex items-center gap-2">
-                <span className="bg-red-700 text-white text-xs font-black px-2.5 py-1 rounded shadow-md tracking-wider">
-                  प्रमुख समाचार
-                </span>
-                {leadStory.isExclusive && (
-                  <span className="bg-amber-600 text-white text-xs font-bold px-2 py-0.5 rounded shadow-xs">
-                    एक्सक्लूसिव ग्राउंड रिपोर्ट
-                  </span>
-                )}
-              </div>
-
-              {/* District & Location on Image */}
-              {leadStory.district && (
-                <div className="absolute bottom-3 left-4 text-xs font-bold text-amber-300 drop-shadow-md">
-                  {leadStory.village ? `${leadStory.village}, ` : ''}{leadStory.district.toUpperCase()}
-                </div>
-              )}
-            </div>
-
-            {/* Headline & Body Container */}
-            <div className="p-5 flex-1 flex flex-col justify-between">
-              <div>
-                {/* Clean unboxed metadata */}
-                <div className="flex items-center gap-2 text-xs text-stone-500 dark:text-stone-400 mb-2">
-                  <span>{leadStory.readingTimeMinutes} मिनट पठन</span>
-                </div>
-
-                <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-stone-900 dark:text-stone-100 group-hover:text-red-700 dark:group-hover:text-red-400 font-newspaper-headline leading-tight mb-3">
-                  {leadStory.headline}
-                </h1>
-
-                <p className="text-sm text-stone-600 dark:text-stone-300 leading-relaxed mb-4 line-clamp-3">
-                  {leadStory.summary}
-                </p>
-              </div>
-
-              <div className="flex items-center justify-between pt-3 border-t border-stone-100 dark:border-stone-800">
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-red-700 dark:text-red-400 group-hover:translate-x-1 transition-transform">
-                  <span>विस्तार से पढ़ें</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </span>
-
-                <button
-                  onClick={handleWhatsAppShare}
-                  className="flex items-center gap-1 text-xs text-emerald-600 font-medium hover:text-emerald-700 transition-colors"
-                >
-                  <Share2 className="w-3.5 h-3.5" />
-                  <span>व्हाट्सऐप पर भेजें</span>
-                </button>
-              </div>
-            </div>
+    <section className="mb-10 pb-8 border-b border-stone-200 dark:border-stone-800">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
+        {/* Dominant Broadsheet Lead Story (8 cols) */}
+        <article
+          onClick={() => handleOpenArticle(leadStory)}
+          className="lg:col-span-8 group cursor-pointer flex flex-col"
+        >
+          <div className="aspect-16/9 w-full overflow-hidden rounded-lg bg-stone-200 dark:bg-stone-800 mb-4">
+            <SafeImage
+              src={leadStory.mainImage}
+              alt={leadTitle}
+              category={leadStory.category}
+              district={leadStory.district}
+              className="w-full h-full transition-transform duration-500 group-hover:scale-[1.03]"
+            />
           </div>
-        </div>
 
-        {/* Tier 2 & 3: Secondary Features & Fast Updates (5 cols on Desktop) */}
-        <div className="lg:col-span-5 flex flex-col gap-4">
-          {/* 2 Structured Secondary Feature Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-4">
-            {secondaryStories.map(story => (
-              <ArticleCard
-                key={story.id}
-                article={story}
-                layout="horizontal"
-                showSummary={true}
-              />
+          <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-stone-600 dark:text-stone-400 mb-2">
+            <span className="font-bold text-red-700 dark:text-red-400">
+              {leadStory.district || 'प्रमुख समाचार'}
+            </span>
+            <span aria-hidden="true">·</span>
+            <span>{formatHindiDate(leadStory.publishedAt)}</span>
+            <span aria-hidden="true">·</span>
+            <span>{leadReadTime} मिनट पठन</span>
+          </div>
+
+          <h1 className="text-2xl sm:text-3xl lg:text-[34px] font-black text-stone-950 dark:text-stone-50 group-hover:text-red-700 dark:group-hover:text-red-400 font-newspaper-headline leading-snug mb-3 transition-colors">
+            {leadTitle}
+          </h1>
+
+          <p className="text-sm sm:text-base text-stone-700 dark:text-stone-300 leading-relaxed line-clamp-3 mb-5 max-w-3xl">
+            {leadSummary}
+          </p>
+
+          <div className="flex flex-wrap items-center gap-2.5 mt-auto">
+            <span className="min-h-[40px] inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-red-700 group-hover:bg-red-800 text-white text-sm font-bold transition-colors whitespace-nowrap">
+              <span>पूरी खबर पढ़ें</span>
+              <ArrowRight className="w-4 h-4" />
+            </span>
+
+            <button
+              type="button"
+              onClick={handleToggleLeadAudio}
+              className={`min-h-[40px] inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-bold border transition-colors cursor-pointer whitespace-nowrap ${
+                isSpeaking
+                  ? 'bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 border-stone-900 dark:border-stone-100'
+                  : 'bg-white dark:bg-[#1B1A18] text-stone-900 dark:text-stone-100 border-stone-300 dark:border-stone-700 hover:border-stone-500'
+              }`}
+            >
+              {isSpeaking ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4 text-red-700 dark:text-red-400" />}
+              <span>{isSpeaking ? 'रोकें' : 'खबर सुनें'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleWhatsAppShare}
+              className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-semibold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <Share2 className="w-4 h-4" />
+              <span>व्हाट्सऐप</span>
+            </button>
+          </div>
+        </article>
+
+        {/* Right Editorial Column: Clean Headline Stack (4 cols, hairline dividers only) */}
+        <aside className="lg:col-span-4 lg:border-l lg:border-stone-200 dark:lg:border-stone-800 lg:pl-8 flex flex-col">
+          <div className="pb-2.5 mb-2 border-b-2 border-stone-900 dark:border-stone-200 flex items-baseline justify-between">
+            <h2 className="text-base font-extrabold font-newspaper-headline text-stone-950 dark:text-stone-50">
+              ताज़ा सुर्खियाँ
+            </h2>
+            <span className="text-xs text-stone-500 dark:text-stone-400">आज का संस्करण</span>
+          </div>
+
+          <div className="divide-y divide-stone-200 dark:divide-stone-800 flex-1 flex flex-col justify-between">
+            {headlineStack.map((art, idx) => (
+              <article
+                key={art.id}
+                onClick={() => handleOpenArticle(art)}
+                className="group cursor-pointer py-4 first:pt-2 last:pb-0 flex items-start gap-3"
+              >
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-1.5 text-xs text-stone-500 dark:text-stone-400 mb-1">
+                    <span className="font-bold text-red-700 dark:text-red-400">
+                      {art.district || 'राजस्थान'}
+                    </span>
+                    <span aria-hidden="true">·</span>
+                    <span>{formatHindiDate(art.publishedAt)}</span>
+                  </div>
+                  <h3 className="text-[15px] sm:text-base font-bold text-stone-900 dark:text-stone-100 group-hover:text-red-700 dark:group-hover:text-red-400 font-newspaper-headline leading-snug line-clamp-3 transition-colors">
+                    {sanitizeHeadline(art.headline)}
+                  </h3>
+                </div>
+                {idx < 2 && art.mainImage && (
+                  <div className="w-24 aspect-16/10 rounded overflow-hidden bg-stone-200 dark:bg-stone-800 shrink-0 mt-1">
+                    <SafeImage
+                      src={art.mainImage}
+                      alt={sanitizeHeadline(art.headline)}
+                      category={art.category}
+                      district={art.district}
+                      className="w-full h-full transition-transform duration-300 group-hover:scale-105"
+                    />
+                  </div>
+                )}
+              </article>
             ))}
           </div>
-
-          {/* Quick Department / Fast Feed Updates Box */}
-          <div className="rounded-xl border border-stone-200 dark:border-stone-800 bg-stone-50 dark:bg-stone-900/60 p-4">
-            <div className="flex items-center justify-between pb-2 mb-2 border-b border-stone-200 dark:border-stone-800">
-              <span className="text-xs font-extrabold text-stone-900 dark:text-stone-100 uppercase tracking-wider flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-                <span>त्वरित बुलेटिन</span>
-              </span>
-              <span className="text-[11px] text-stone-500 font-medium">लाइव डेस्क</span>
-            </div>
-
-            <div className="divide-y divide-stone-200 dark:divide-stone-800">
-              {fastUpdates.map(art => (
-                <ArticleCard
-                  key={art.id}
-                  article={art}
-                  layout="compact"
-                />
-              ))}
-            </div>
-          </div>
-        </div>
+        </aside>
       </div>
     </section>
   );

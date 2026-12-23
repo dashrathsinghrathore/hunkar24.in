@@ -273,9 +273,29 @@ export async function fetchFromGNews(config: ProviderConfig): Promise<RawNewsArt
 export async function fetchFromGoogleNewsRss(): Promise<RawNewsArticle[]> {
   const feeds = [
     {
-      name: 'बीबीसी न्यूज़ हिंदी (BBC Hindi)',
-      url: 'https://feeds.bbci.co.uk/hindi/rss.xml',
-      district: undefined
+      name: 'Google News Churu (चूरू)',
+      url: 'https://news.google.com/rss/search?q=%E0%A4%9A%E0%A5%82%E0%A4%B0%E0%A5%82&hl=hi&gl=IN&ceid=IN:hi',
+      district: 'churu'
+    },
+    {
+      name: 'Google News Churu Tehsils (सादुलपुर रतनगढ़ सुजानगढ़ सरदारशहर)',
+      url: 'https://news.google.com/rss/search?q=%E0%A4%B8%E0%A4%BE%E0%A4%A6%E0%A5%81%E0%A4%B2%E0%A4%AA%E0%A5%81%E0%A4%B0+OR+%E0%A4%B0%E0%A4%A4%E0%A4%A8%E0%A4%97%E0%A4%A2%E0%A4%BC+OR+%E0%A4%B8%E0%A5%81%E0%A4%9C%E0%A4%BE%E0%A4%A8%E0%A4%97%E0%A4%A2%E0%A4%BC+OR+%E0%A4%B8%E0%A4%B0%E0%A4%A6%E0%A4%BE%E0%A4%B0%E0%A4%B6%E0%A4%B9%E0%A4%B0+OR+%E0%A4%A4%E0%A4%BE%E0%A4%B0%E0%A4%BE%E0%A4%A8%E0%A4%97%E0%A4%B0&hl=hi&gl=IN&ceid=IN:hi',
+      district: 'churu'
+    },
+    {
+      name: 'Google News Bikaner (बीकानेर)',
+      url: 'https://news.google.com/rss/search?q=%E0%A4%AC%E0%A5%80%E0%A4%95%E0%A4%BE%E0%A4%A8%E0%A5%87%E0%A4%B0&hl=hi&gl=IN&ceid=IN:hi',
+      district: 'bikaner'
+    },
+    {
+      name: 'Google News Sikar (सीकर)',
+      url: 'https://news.google.com/rss/search?q=%E0%A4%B8%E0%A5%80%E0%A4%95%E0%A4%B0&hl=hi&gl=IN&ceid=IN:hi',
+      district: 'sikar'
+    },
+    {
+      name: 'Google News Jhunjhunu & Nagaur (झुंझुनूं व नागौर)',
+      url: 'https://news.google.com/rss/search?q=%E0%A4%9D%E0%A5%81%E0%A4%82%E0%A4%9D%E0%A5%81%E0%A4%A8%E0%A5%82%E0%A4%82+OR+%E0%A4%A8%E0%A4%BE%E0%A4%97%E0%A5%8C%E0%A4%B0&hl=hi&gl=IN&ceid=IN:hi',
+      district: 'nagaur'
     },
     {
       name: 'Google News Rajasthan (राजस्थान)',
@@ -283,13 +303,18 @@ export async function fetchFromGoogleNewsRss(): Promise<RawNewsArticle[]> {
       district: 'rajasthan'
     },
     {
-      name: 'Google News Rajasthan Farmers (कृषि व मंडी)',
-      url: 'https://news.google.com/rss/search?q=%E0%A4%B0%E0%A4%BE%E0%A4%9C%E0%A4%B8%E0%A5%8D%E0%A4%A5%E0%A4%BE%E0%A4%A8+%E0%A4%95%E0%A4%BF%E0%A4%B8%E0%A4%BE%E0%A4%A8+%E0%A4%AE%E0%A4%82%E0%A4%A1%E0%A4%80&hl=hi&gl=IN&ceid=IN:hi',
-      district: 'sikar'
+      name: 'Google News Rajasthan Schemes (सरकारी योजना)',
+      url: 'https://news.google.com/rss/search?q=%E0%A4%B0%E0%A4%BE%E0%A4%9C%E0%A4%B8%E0%A5%8D%E0%A4%A5%E0%A4%BE%E0%A4%A8+%E0%A4%B8%E0%A4%B0%E0%A4%95%E0%A4%BE%E0%A4%B0%E0%A5%80+%E0%A4%AF%E0%A5%8B%E0%A4%9C%E0%A4%A8%E0%A4%BE&hl=hi&gl=IN&ceid=IN:hi',
+      district: 'jaipur'
+    },
+    {
+      name: 'Google News Rajasthan Farmers (कृषि व मंडी भाव)',
+      url: 'https://news.google.com/rss/search?q=%E0%A4%B0%E0%A4%BE%E0%A4%9C%E0%A4%B8%E0%A5%8D%E0%A4%A5%E0%A4%BE%E0%A4%A8+%E0%A4%95%E0%A4%BF%E0%A4%B8%E0%A4%BE%E0%A4%A8+%E0%A4%AE%E0%A4%82%E0%A4%A1%E0%A5%80+%E0%A4%AD%E0%A4%BE%E0%A4%B5&hl=hi&gl=IN&ceid=IN:hi',
+      district: 'bikaner'
     },
     {
       name: 'Google News Rajasthan Jobs (भर्ती व परीक्षा)',
-      url: 'https://news.google.com/rss/search?q=%E0%A4%B0%E0%A4%BE%E0%A4%9C%E0%A4%B8%E0%A5%8D%E0%A4%A5%E0%A4%BE%E0%A4%A8+%E0%A4%AD%E0%A4%B0%E0%A5%8D%E0%A4%A4%E0%A5%80+%E0%A4%AA%E0%A4%B0%E0%A5%80%E0%A4%95%E0%A5%8D%E0%A4%A7%E0%A4%BE&hl=hi&gl=IN&ceid=IN:hi',
+      url: 'https://news.google.com/rss/search?q=%E0%A4%B0%E0%A4%BE%E0%A4%9C%E0%A4%B8%E0%A5%8D%E0%A4%A5%E0%A4%BE%E0%A4%A8+%E0%A4%AD%E0%A4%B0%E0%A5%8D%E0%A4%A4%E0%A5%80+%E0%A4%AA%E0%A4%B0%E0%A5%80%E0%A4%95%E0%A5%8D%E0%A4%B7%E0%A4%BE&hl=hi&gl=IN&ceid=IN:hi',
       district: 'ajmer'
     },
     {
@@ -298,13 +323,8 @@ export async function fetchFromGoogleNewsRss(): Promise<RawNewsArticle[]> {
       district: 'jaipur'
     },
     {
-      name: 'Google News Churu (चूरू)',
-      url: 'https://news.google.com/rss/search?q=%E0%A4%9A%E0%A5%82%E0%A4%B0%E0%A5%82&hl=hi&gl=IN&ceid=IN:hi',
-      district: 'churu'
-    },
-    {
-      name: 'Google News India Hindi (राष्ट्रीय)',
-      url: 'https://news.google.com/rss?hl=hi&gl=IN&ceid=IN:hi',
+      name: 'बीबीसी न्यूज़ हिंदी (BBC Hindi)',
+      url: 'https://feeds.bbci.co.uk/hindi/rss.xml',
       district: undefined
     }
   ];

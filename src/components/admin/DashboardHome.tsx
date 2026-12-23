@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   Newspaper,
   Zap,
@@ -36,8 +36,58 @@ export const DashboardHome: React.FC<DashboardHomeProps> = ({ onNavigate }) => {
     autoNewsPendingCount,
     supabaseStatus,
     realtimeStatus,
-    lastSyncTime
+    lastSyncTime,
+    firestoreLiveConnected,
+    syncAllDataToFirebase,
+    fetchAutoNewsNow
   } = useNews();
+
+  const [isMigrating, setIsMigrating] = useState(false);
+  const [migrationMsg, setMigrationMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [isFetchingLocal, setIsFetchingLocal] = useState(false);
+
+  const handleTransferToFirebase = async () => {
+    setIsMigrating(true);
+    setMigrationMsg(null);
+    const res = await syncAllDataToFirebase();
+    setIsMigrating(false);
+    if (res.success) {
+      const total =
+        res.created.articles +
+        res.created.breaking +
+        res.created.categories +
+        res.created.ads +
+        res.created.videos +
+        res.created.galleries;
+      setMigrationMsg({
+        ok: true,
+        text: `सफलतापूर्वक Firebase में ट्रांसफ़र हुआ! नये जोड़े गए: ${total} (लेख: ${res.created.articles}, ब्रेकिंग: ${res.created.breaking}, श्रेणी: ${res.created.categories}, विज्ञापन: ${res.created.ads}, वीडियो: ${res.created.videos}, गैलरी: ${res.created.galleries}) · पहले से सुरक्षित: ${res.skippedExisting}। पुराना व नया सारा डेटा सुरक्षित है।`,
+      });
+    } else {
+      setMigrationMsg({
+        ok: false,
+        text: res.error || 'डेटा ट्रांसफ़र के लिए कृपया पहले Google खाते से लॉगिन करें।',
+      });
+    }
+  };
+
+  const handleFetchChuruNews = async () => {
+    setIsFetchingLocal(true);
+    setMigrationMsg(null);
+    const res = await fetchAutoNewsNow();
+    setIsFetchingLocal(false);
+    if (res.success) {
+      setMigrationMsg({
+        ok: true,
+        text: 'चूरू, बीकानेर, सीकर और राजस्थान की ताज़ा खबरें सफलतापूर्वक फेच कर ली गईं। ऑटो न्यूज़ नेटवर्क में समीक्षा व प्रकाशन हेतु उपलब्ध हैं।',
+      });
+    } else {
+      setMigrationMsg({
+        ok: false,
+        text: res.error || 'ताज़ा खबरें लाने में समस्या आई। कृपया पुनः प्रयास करें।',
+      });
+    }
+  };
 
   const publishedCount = articles.filter(a => a.status === 'published').length;
   const draftCount = articles.filter(a => a.status === 'draft').length;
@@ -105,7 +155,7 @@ export const DashboardHome: React.FC<DashboardHomeProps> = ({ onNavigate }) => {
           )}
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 text-xs">
           {/* Supabase Status */}
           <div className="p-3 bg-stone-950/60 rounded-xl border border-stone-800/80">
             <div className="flex items-center justify-between text-stone-400 mb-1">
@@ -161,7 +211,60 @@ export const DashboardHome: React.FC<DashboardHomeProps> = ({ onNavigate }) => {
             </div>
             <p className="text-[10px] text-stone-500 mt-1">ऑटो-पब्लिश & ChatGPT</p>
           </div>
+          {/* New Firebase Cloud Firestore Status */}
+          <div className="p-3 bg-stone-950/60 rounded-xl border border-stone-800/80">
+            <div className="flex items-center justify-between text-stone-400 mb-1">
+              <span className="text-[11px] font-medium">Firebase Firestore (लाइव)</span>
+              <Database className="w-3.5 h-3.5 text-emerald-400" />
+            </div>
+            <div className="flex items-center gap-1.5 font-bold font-mono">
+              <span className={`w-2 h-2 rounded-full ${firestoreLiveConnected ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'}`} />
+              <span className={firestoreLiveConnected ? 'text-emerald-400' : 'text-amber-400'}>
+                {firestoreLiveConnected ? 'लाइव सिंक सक्रिय' : 'कनेक्ट हो रहा है...'}
+              </span>
+            </div>
+            <p className="text-[10px] text-stone-500 mt-1">बिन डिप्लॉय तुरंत सेव व लाइव</p>
+          </div>
         </div>
+
+        {/* One-Click Full Transfer + Churu/Rajasthan News Fetch */}
+        <div className="mt-4 pt-3 border-t border-stone-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="text-xs text-stone-300">
+            <strong className="text-amber-400">सुरक्षित ट्रांसफ़र:</strong> पुराना डेटा कभी नहीं हटेगा। सभी लेख, ब्रेकिंग न्यूज़, श्रेणी, विज्ञापन, वीडियो व गैलरी को नए Firebase डेटाबेस में एक क्लिक में सेव करें।
+          </div>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={handleTransferToFirebase}
+              disabled={isMigrating}
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:bg-stone-700 text-white font-bold text-xs transition-colors cursor-pointer"
+            >
+              <Database className="w-3.5 h-3.5" />
+              <span>{isMigrating ? 'ट्रांसफ़र हो रहा है...' : 'सारा डेटा Firebase में सेव करें'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleFetchChuruNews}
+              disabled={isFetchingLocal}
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:bg-stone-700 text-stone-950 font-bold text-xs transition-colors cursor-pointer"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${isFetchingLocal ? 'animate-spin' : ''}`} />
+              <span>{isFetchingLocal ? 'खबरें आ रही हैं...' : 'चूरू व राजस्थान खबरें लाएँ'}</span>
+            </button>
+          </div>
+        </div>
+
+        {migrationMsg && (
+          <div
+            className={`mt-3 p-3 rounded-xl text-xs font-medium border ${
+              migrationMsg.ok
+                ? 'bg-emerald-950/60 border-emerald-700 text-emerald-200'
+                : 'bg-red-950/60 border-red-700 text-red-200'
+            }`}
+          >
+            {migrationMsg.text}
+          </div>
+        )}
       </div>
 
       {/* KPI Stats Cards */}

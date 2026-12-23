@@ -1,5 +1,5 @@
 import React from 'react';
-import { GraduationCap, Briefcase, ExternalLink, Calendar, CheckCircle } from 'lucide-react';
+import { ExternalLink, ArrowRight } from 'lucide-react';
 import { useNews } from '../../context/NewsContext';
 import { ArticleCard } from './ArticleCard';
 
@@ -7,10 +7,9 @@ interface JobAlert {
   id: string;
   title: string;
   dept: string;
-  posts: string;
-  lastDate: string;
+  note: string;
   applyUrl: string;
-  status: 'आवेदन शुरू' | 'विज्ञप्ति जारी' | 'परिणाम घोषित';
+  status: string;
 }
 
 interface EducationJobsSectionProps {
@@ -32,70 +31,66 @@ export const EducationJobsSection: React.FC<EducationJobsSectionProps> = ({ excl
   const jobAlerts: JobAlert[] = [
     {
       id: 'job-1',
-      title: 'तृतीय श्रेणी शिक्षक भर्ती (Level 1 & 2)',
-      dept: 'माध्यमिक शिक्षा बोर्ड राजस्थान',
-      posts: '7,500 पद',
-      lastDate: '30 नवंबर 2026',
+      title: 'RPSC RAS प्री-2026 परिणाम घोषित',
+      dept: 'राजस्थान लोक सेवा आयोग, अजमेर',
+      note: '12,700 से अधिक अभ्यर्थी मुख्य परीक्षा के लिए सफल',
       applyUrl: 'https://rpsc.rajasthan.gov.in',
-      status: 'आवेदन शुरू'
+      status: 'परिणाम घोषित'
     },
     {
       id: 'job-2',
-      title: 'राजस्थान पुलिस उपनिरीक्षक (SI) सीधी भर्ती',
-      dept: 'राजस्थान पुलिस मुख्यालय',
-      posts: '620 पद',
-      lastDate: '15 दिसंबर 2026',
-      applyUrl: 'https://police.rajasthan.gov.in',
-      status: 'विज्ञप्ति जारी'
+      title: 'RPSC व्याख्याता (विशेष शिक्षा) उत्तर कुंजी',
+      dept: 'राजस्थान लोक सेवा आयोग, अजमेर',
+      note: 'ऑनलाइन आपत्ति दर्ज करने की अंतिम तिथि 24 दिसंबर 2026',
+      applyUrl: 'https://rpsc.rajasthan.gov.in',
+      status: '24 दिसंबर तक'
     },
     {
       id: 'job-3',
-      title: 'मुख्यमंत्री अनुप्रति कोचिंग योजना 2026-27',
-      dept: 'सामाजिक न्याय एवं अधिकारिता विभाग',
-      posts: '30,000 सीटें',
-      lastDate: '25 नवंबर 2026',
-      applyUrl: 'https://sje.rajasthan.gov.in',
-      status: 'आवेदन शुरू'
+      title: 'नई REET परीक्षा विज्ञप्ति की प्रतीक्षा',
+      dept: 'माध्यमिक शिक्षा बोर्ड, अजमेर',
+      note: 'प्रदेश के लगभग 9 लाख B.Ed व BSTC अभ्यर्थियों को इंतज़ार',
+      applyUrl: 'https://rajeduboard.rajasthan.gov.in',
+      status: 'अपडेट जारी'
     },
     {
       id: 'job-4',
-      title: 'RSMSSB कनिष्ठ लेखाकार (Junior Accountant) परिणाम',
-      dept: 'कर्मचारी चयन बोर्ड, जयपुर',
-      posts: '5,388 पद',
-      lastDate: 'स्कोरकार्ड जारी',
-      applyUrl: 'https://rsmssb.rajasthan.gov.in',
-      status: 'परिणाम घोषित'
+      title: 'एग्रीस्टैक फार्मर आईडी पंजीकरण अभियान',
+      dept: 'राजस्व एवं कृषि विभाग राजस्थान',
+      note: 'PMFBY रबी फसल बीमा (31 दिसंबर तक) के लिए फार्मर आईडी ज़रूरी',
+      applyUrl: 'https://rjfr.agristack.gov.in',
+      status: '31 दिसंबर तक'
     }
   ];
 
   return (
-    <section className="mb-10 bg-amber-50/50 dark:bg-stone-900/60 p-4 sm:p-6 rounded-2xl border border-amber-200/60 dark:border-stone-800">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 pb-2 border-b border-amber-200 dark:border-stone-800">
-        <div className="flex items-center gap-2.5">
-          <div className="bg-amber-600 text-white p-2 rounded-lg">
-            <GraduationCap className="w-6 h-6" />
-          </div>
-          <div>
-            <h2 className="text-xl sm:text-2xl font-black text-stone-900 dark:text-stone-100 font-newspaper-headline">
-              शिक्षा, सरकारी नौकरियाँ एवं योजनाएँ
-            </h2>
-            <p className="text-xs text-stone-600 dark:text-stone-400">
-              RPSC, RSMSSB, बोर्ड परीक्षाएं एवं सरकारी जनकल्याणकारी योजनाएं
-            </p>
-          </div>
+    <section className="mb-12">
+      <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 pb-2.5 border-b-2 border-stone-900 dark:border-stone-200 mb-6">
+        <div>
+          <h2 className="text-xl sm:text-2xl font-black text-stone-950 dark:text-stone-50 font-newspaper-headline tracking-tight">
+            शिक्षा, भर्ती एवं परीक्षा समाचार
+          </h2>
+          <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400 mt-0.5">
+            RPSC, बोर्ड परीक्षाएं, परिणाम और युवाओं के लिए सरकारी अपडेट
+          </p>
         </div>
 
         <button
-          onClick={() => setSelectedCategory('jobs')}
-          className="text-xs font-bold text-amber-800 dark:text-amber-400 hover:underline self-start sm:self-center"
+          type="button"
+          onClick={() => {
+            setSelectedCategory('jobs');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+          className="inline-flex items-center gap-1 text-xs sm:text-sm font-bold text-red-700 dark:text-red-400 hover:underline self-start sm:self-auto cursor-pointer whitespace-nowrap"
         >
-          सभी भर्ती अपडेट देखें →
+          <span>सभी भर्ती समाचार</span>
+          <ArrowRight className="w-3.5 h-3.5" />
         </button>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Left: News articles in Education & Jobs (7 cols) */}
-        <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        {/* Left: Education & Jobs Articles (7 cols) */}
+        <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-6 content-start">
           {educationArticles.slice(0, 2).map(art => (
             <ArticleCard
               key={art.id}
@@ -106,59 +101,47 @@ export const EducationJobsSection: React.FC<EducationJobsSectionProps> = ({ excl
           ))}
         </div>
 
-        {/* Right: Quick Fast Employment & Schemes Alert Table (5 cols) */}
-        <div className="lg:col-span-5 bg-white dark:bg-stone-900 rounded-xl border border-stone-200 dark:border-stone-800 p-4 shadow-xs">
-          <div className="flex items-center justify-between pb-3 mb-3 border-b border-stone-100 dark:border-stone-800">
-            <span className="text-xs font-black text-stone-900 dark:text-stone-100 uppercase tracking-wider flex items-center gap-1.5">
-              <Briefcase className="w-4 h-4 text-amber-600" />
-              <span>ताज़ा भर्ती व परिणाम अलर्ट</span>
-            </span>
-            <span className="text-[10px] text-emerald-600 font-bold bg-emerald-50 dark:bg-emerald-950 px-2 py-0.5 rounded">
-              सत्यापित लिंक
-            </span>
+        {/* Right: Clean Hairline Job & Result Index (5 cols) */}
+        <aside className="lg:col-span-5 bg-white dark:bg-[#1B1A18] rounded-lg border border-stone-200 dark:border-stone-800 p-5 sm:p-6">
+          <div className="pb-3 mb-1 border-b border-stone-200 dark:border-stone-800 flex items-baseline justify-between">
+            <h3 className="text-base font-extrabold font-newspaper-headline text-stone-950 dark:text-stone-50">
+              ताज़ा भर्ती व परिणाम सूची
+            </h3>
+            <span className="text-xs text-stone-500 dark:text-stone-400">आधिकारिक लिंक</span>
           </div>
 
-          <div className="space-y-3">
+          <div className="divide-y divide-stone-200 dark:divide-stone-800">
             {jobAlerts.map(job => (
-              <div
-                key={job.id}
-                className="p-3 rounded-lg border border-stone-100 dark:border-stone-800 hover:border-amber-300 dark:hover:border-amber-700/50 bg-stone-50/50 dark:bg-stone-800/40 transition-colors"
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <h4 className="text-xs font-bold text-stone-900 dark:text-stone-100 leading-snug">
+              <div key={job.id} className="py-4 first:pt-3 last:pb-1">
+                <div className="flex items-start justify-between gap-3">
+                  <h4 className="text-sm font-bold text-stone-900 dark:text-stone-100 leading-snug">
                     {job.title}
                   </h4>
-                  <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded shrink-0 ${
-                    job.status === 'आवेदन शुरू'
-                      ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300'
-                      : job.status === 'परिणाम घोषित'
-                      ? 'bg-blue-100 text-blue-800 dark:bg-blue-900/60 dark:text-blue-300'
-                      : 'bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-300'
-                  }`}>
+                  <span className="text-xs font-semibold text-red-700 dark:text-red-400 whitespace-nowrap shrink-0">
                     {job.status}
                   </span>
                 </div>
-
-                <div className="flex items-center justify-between text-[11px] text-stone-500 dark:text-stone-400 mt-2">
-                  <span>{job.dept} ({job.posts})</span>
-                  <span>अंतिम तिथि: {job.lastDate}</span>
-                </div>
-
-                <div className="mt-2.5 pt-2 border-t border-stone-200/60 dark:border-stone-700/60 flex justify-end">
+                <p className="text-xs text-stone-500 dark:text-stone-400 mt-1">
+                  {job.dept}
+                </p>
+                <p className="text-xs text-stone-700 dark:text-stone-300 mt-1 leading-relaxed">
+                  {job.note}
+                </p>
+                <div className="mt-2">
                   <a
                     href={job.applyUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-[11px] font-bold text-red-700 dark:text-red-400 hover:text-red-800"
+                    className="inline-flex items-center gap-1 text-xs font-bold text-stone-900 dark:text-stone-100 hover:text-red-700 dark:hover:text-red-400 hover:underline"
                   >
-                    <span>आधिकारिक पोर्टल पर जाएं</span>
+                    <span>आधिकारिक वेबसाइट देखें</span>
                     <ExternalLink className="w-3 h-3" />
                   </a>
                 </div>
               </div>
             ))}
           </div>
-        </div>
+        </aside>
       </div>
     </section>
   );

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Menu, ChevronDown, MapPin, X, Flame, Bookmark } from 'lucide-react';
+import { ChevronDown, MapPin, Bookmark, Menu } from 'lucide-react';
 import { useNews } from '../../context/NewsContext';
 import { RAJASTHAN_DISTRICTS } from '../../config/siteConfig';
 
@@ -41,7 +41,7 @@ export const NavBar: React.FC<NavBarProps> = ({ onOpenMobileMenu }) => {
   }, []);
 
   const handleCategoryClick = (slug: string) => {
-    const target = (slug === 'home' || slug === 'all') ? 'all' : slug;
+    const target = slug === 'home' || slug === 'all' ? 'all' : slug;
     setSelectedCategory(target);
     setActiveArticle(null);
     setIsDistrictMenuOpen(false);
@@ -51,136 +51,157 @@ export const NavBar: React.FC<NavBarProps> = ({ onOpenMobileMenu }) => {
 
   const handleDistrictSelect = (districtId: string) => {
     setSelectedDistrict(districtId);
-    setSelectedCategory('rajasthan');
+    setSelectedCategory(districtId === 'all' ? 'rajasthan' : districtId);
     setActiveArticle(null);
     setIsDistrictMenuOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const visibleCategories = categories
+    .filter(cat => cat.isVisible)
+    .sort((a, b) => a.order - b.order);
+
   return (
-    <nav className="sticky top-0 z-40 bg-red-700 text-white shadow-md transition-all">
-      <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-8">
-        <div className="flex items-center justify-between">
-          {/* Mobile Hamburger Button */}
-          <div className="flex items-center lg:hidden py-2">
+    <nav
+      aria-label="मुख्य अनुभाग"
+      className="bg-white dark:bg-[#1B1A18] border-b border-stone-200 dark:border-stone-800 relative z-30"
+    >
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between h-11 sm:h-12 gap-2">
+          {/* Mobile Horizontal Quick Scroll Tabs + Menu */}
+          <div className="flex lg:hidden items-center gap-1 overflow-x-auto no-scrollbar flex-1 min-w-0">
             <button
+              type="button"
               onClick={onOpenMobileMenu}
-              className="p-1.5 rounded text-white hover:bg-red-800 focus:outline-hidden"
-              aria-label="Open Navigation Menu"
+              className="flex items-center gap-1 pr-2.5 mr-1 border-r border-stone-200 dark:border-stone-700 text-xs font-bold text-stone-800 dark:text-stone-200 shrink-0 whitespace-nowrap"
+              aria-label="सभी अनुभाग"
             >
-              <Menu className="w-6 h-6" />
+              <Menu className="w-4 h-4" />
+              <span>मेन्यू</span>
             </button>
-            <span className="ml-2 font-bold text-sm tracking-wide">मेन्यू</span>
+            {visibleCategories.slice(0, 7).map(cat => {
+              const isActive =
+                selectedCategory === cat.slug ||
+                (cat.slug === 'home' && selectedCategory === 'all');
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => handleCategoryClick(cat.slug)}
+                  className={`px-2.5 py-1.5 text-[13px] whitespace-nowrap shrink-0 border-b-2 transition-colors cursor-pointer ${
+                    isActive
+                      ? 'border-red-700 text-red-700 dark:text-red-400 font-bold'
+                      : 'border-transparent text-stone-700 dark:text-stone-300 font-medium'
+                  }`}
+                >
+                  {cat.nameHi}
+                </button>
+              );
+            })}
           </div>
 
-          {/* Desktop Categories Scrollable List */}
-          <div className="hidden lg:flex items-center overflow-x-auto no-scrollbar py-1 gap-1 text-sm font-semibold">
-            {categories
-              .filter(cat => cat.isVisible)
-              .sort((a, b) => a.order - b.order)
-              .map(cat => {
-                const isActive = selectedCategory === cat.slug;
+          {/* Desktop Clean Editorial Underline Tabs */}
+          <div className="hidden lg:flex items-center gap-1 overflow-x-auto no-scrollbar h-full">
+            {visibleCategories.map(cat => {
+              const isActive =
+                selectedCategory === cat.slug ||
+                (cat.slug === 'home' && selectedCategory === 'all');
 
-                if (cat.slug === 'rajasthan') {
-                  return (
-                    <div key={cat.id} className="relative group">
-                      <button
-                        onClick={() => handleCategoryClick('rajasthan')}
-                        onMouseEnter={() => setIsDistrictMenuOpen(true)}
-                        className={`flex items-center gap-1 px-3 py-2 rounded whitespace-nowrap shrink-0 transition-colors ${
-                          isActive
-                            ? 'bg-red-900 text-white font-bold'
-                            : 'hover:bg-red-800 text-red-50'
-                        }`}
-                      >
-                        <span>{cat.nameHi}</span>
-                        <ChevronDown className="w-3.5 h-3.5 text-red-200" />
-                      </button>
-
-                      {/* Dropdown for Rajasthan Districts */}
-                      {isDistrictMenuOpen && (
-                        <div
-                          onMouseLeave={() => setIsDistrictMenuOpen(false)}
-                          className="absolute left-0 top-full mt-0 w-80 bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-100 shadow-2xl rounded-b-xl border border-stone-200 dark:border-stone-800 p-3 z-50 animate-in fade-in slide-in-from-top-2 duration-150"
-                        >
-                          <div className="flex items-center justify-between pb-2 mb-2 border-b border-stone-200 dark:border-stone-800 text-xs font-bold text-red-700 dark:text-red-500">
-                            <span className="flex items-center gap-1">
-                              <MapPin className="w-3.5 h-3.5" />
-                              <span>राजस्थान के ज़िले चुनें</span>
-                            </span>
-                            <button
-                              onClick={() => handleDistrictSelect('all')}
-                              className="text-[11px] underline hover:text-red-900"
-                            >
-                              सभी ज़िले
-                            </button>
-                          </div>
-                          <div className="grid grid-cols-3 gap-1 max-h-64 overflow-y-auto text-xs">
-                            {RAJASTHAN_DISTRICTS.map(dist => (
-                              <button
-                                key={dist.id}
-                                onClick={() => handleDistrictSelect(dist.id)}
-                                className={`text-left px-2 py-1.5 rounded transition-colors truncate ${
-                                  selectedDistrict === dist.id
-                                    ? 'bg-red-700 text-white font-bold'
-                                    : 'hover:bg-stone-100 dark:hover:bg-stone-800 text-stone-700 dark:text-stone-300'
-                                }`}
-                                title={dist.nameHi}
-                              >
-                                {dist.nameHi}
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  );
-                }
-
+              if (cat.slug === 'rajasthan') {
                 return (
-                  <button
+                  <div
                     key={cat.id}
-                    onClick={() => handleCategoryClick(cat.slug)}
-                    className={`px-3 py-2 rounded whitespace-nowrap shrink-0 transition-colors ${
-                      isActive
-                        ? 'bg-red-900 text-white font-bold shadow-inner'
-                        : 'hover:bg-red-800 text-red-50'
-                    }`}
+                    className="relative h-full flex items-center"
+                    onMouseLeave={() => setIsDistrictMenuOpen(false)}
                   >
-                    {cat.nameHi}
-                  </button>
+                    <button
+                      type="button"
+                      onClick={() => handleCategoryClick('rajasthan')}
+                      onMouseEnter={() => setIsDistrictMenuOpen(true)}
+                      className={`h-full flex items-center gap-1 px-3 text-sm whitespace-nowrap shrink-0 border-b-2 transition-colors cursor-pointer ${
+                        isActive
+                          ? 'border-red-700 text-red-700 dark:text-red-400 font-bold'
+                          : 'border-transparent text-stone-700 dark:text-stone-300 hover:text-stone-950 dark:hover:text-white font-semibold'
+                      }`}
+                    >
+                      <span>{cat.nameHi}</span>
+                      <ChevronDown className="w-3.5 h-3.5 text-stone-400" />
+                    </button>
+
+                    {isDistrictMenuOpen && (
+                      <div className="absolute left-0 top-full w-80 bg-white dark:bg-[#1B1A18] text-stone-900 dark:text-stone-100 shadow-xl border border-stone-200 dark:border-stone-700 p-3 z-50">
+                        <div className="flex items-center justify-between pb-2 mb-2 border-b border-stone-200 dark:border-stone-800 text-xs font-bold text-stone-800 dark:text-stone-200">
+                          <span className="flex items-center gap-1">
+                            <MapPin className="w-3.5 h-3.5 text-red-700" />
+                            <span>राजस्थान के ज़िले चुनें</span>
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => handleDistrictSelect('all')}
+                            className="text-red-700 dark:text-red-400 hover:underline cursor-pointer"
+                          >
+                            सभी ज़िले
+                          </button>
+                        </div>
+                        <div className="grid grid-cols-3 gap-1 max-h-64 overflow-y-auto text-xs">
+                          {RAJASTHAN_DISTRICTS.map(dist => (
+                            <button
+                              key={dist.id}
+                              type="button"
+                              onClick={() => handleDistrictSelect(dist.id)}
+                              className={`text-left px-2 py-1.5 rounded transition-colors truncate cursor-pointer ${
+                                selectedDistrict === dist.id
+                                  ? 'bg-red-700 text-white font-bold'
+                                  : 'hover:bg-stone-100 dark:hover:bg-stone-800 text-stone-700 dark:text-stone-300'
+                              }`}
+                              title={dist.nameHi}
+                            >
+                              {dist.nameHi}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 );
-              })}
+              }
+
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => handleCategoryClick(cat.slug)}
+                  className={`h-full px-3 text-sm whitespace-nowrap shrink-0 border-b-2 transition-colors cursor-pointer ${
+                    isActive
+                      ? 'border-red-700 text-red-700 dark:text-red-400 font-bold'
+                      : 'border-transparent text-stone-700 dark:text-stone-300 hover:text-stone-950 dark:hover:text-white font-semibold'
+                  }`}
+                >
+                  {cat.nameHi}
+                </button>
+              );
+            })}
           </div>
 
-          {/* Right Live Ticker Highlight Pill & Saved Bookmarks */}
-          <div className="flex items-center gap-1.5 shrink-0 py-1">
-            <button
-              onClick={() => handleCategoryClick('saved')}
-              className={`flex items-center gap-1 text-xs font-bold px-2.5 py-1.5 rounded transition-all cursor-pointer ${
-                selectedCategory === 'saved'
-                  ? 'bg-red-950 text-white shadow-inner'
-                  : 'bg-red-800 hover:bg-red-900 text-stone-100'
-              }`}
-              title="सहेजे गए समाचार (Bookmarks)"
-            >
-              <Bookmark className="w-3.5 h-3.5 fill-current" />
-              <span className="hidden sm:inline">सहेजे गए</span>
-              {savedCount > 0 && (
-                <span className="bg-amber-400 text-stone-950 text-[10px] font-black rounded-full px-1.5 py-0.2">
-                  {savedCount}
-                </span>
-              )}
-            </button>
-
-            <button
-              onClick={() => handleCategoryClick('latest')}
-              className="flex items-center gap-1 bg-amber-500 hover:bg-amber-400 text-stone-950 text-xs font-extrabold px-3 py-1.5 rounded uppercase tracking-wider transition-all"
-            >
-              <Flame className="w-3.5 h-3.5 fill-current" />
-              <span>ताज़ा अपडेट्स</span>
-            </button>
-          </div>
+          {/* Right: Quiet Saved Link Only */}
+          <button
+            type="button"
+            onClick={() => handleCategoryClick('saved')}
+            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+              selectedCategory === 'saved'
+                ? 'text-red-700 dark:text-red-400 bg-red-50 dark:bg-red-950/40'
+                : 'text-stone-600 dark:text-stone-300 hover:text-stone-950 dark:hover:text-white'
+            }`}
+            title="सहेजे गए समाचार"
+          >
+            <Bookmark className={`w-3.5 h-3.5 ${savedCount > 0 ? 'fill-current text-red-700 dark:text-red-400' : ''}`} />
+            <span className="hidden sm:inline">सहेजे गए</span>
+            {savedCount > 0 && (
+              <span className="text-xs font-bold tabular-nums text-red-700 dark:text-red-400">
+                ({savedCount})
+              </span>
+            )}
+          </button>
         </div>
       </div>
     </nav>

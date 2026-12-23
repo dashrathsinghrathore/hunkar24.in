@@ -7,10 +7,24 @@
   --font-sans: 'Plus Jakarta Sans', sans-serif;
   --font-display: 'Rozha One', 'Martel', serif;
 
-  --color-brand-navy: #09172a;
+  --color-brand-navy: #141312;
   --color-brand-red: #b91c1c;
   --color-brand-red-dark: #991b1b;
-  --color-brand-gold: #b45309;
+  --color-brand-gold: #9a5b13;
+  --color-paper: #f8f7f4;
+  --color-ink: #1a1918;
+}
+
+html,
+body {
+  background-color: #f8f7f4;
+  color: #1a1918;
+}
+
+html.dark,
+html.dark body {
+  background-color: #121211;
+  color: #f2f1ed;
 }
 
 /* Base newspaper typography rules */
@@ -23,6 +37,14 @@
 .font-newspaper-display {
   font-family: 'Rozha One', 'Martel', serif;
   letter-spacing: -0.01em;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 /* Clean print styles for news readers */
@@ -45,7 +67,7 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(185, 28, 28, 0.25);
+  background: rgba(120, 113, 108, 0.35);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {

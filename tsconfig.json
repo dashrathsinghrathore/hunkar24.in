@@ -24,5 +24,5 @@
     "allowImportingTsExtensions": true,
     "noEmit": true
   },
-  "exclude": ["dist", "supabase"]
+  "exclude": ["dist", "supabase", "firestore.rules.test.ts"]
 }

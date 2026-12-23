@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { Camera, ChevronLeft, ChevronRight, X, Image as ImageIcon } from 'lucide-react';
+import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { useNews } from '../../context/NewsContext';
-import { PhotoGalleryAlbum, GalleryPhoto } from '../../types';
+import { PhotoGalleryAlbum } from '../../types';
 
 export const PhotoGallerySection: React.FC = () => {
   const { galleries } = useNews();
@@ -26,114 +26,100 @@ export const PhotoGallerySection: React.FC = () => {
   };
 
   return (
-    <section className="mb-10">
-      <div className="flex items-center justify-between mb-4 pb-2 border-b-2 border-stone-800 dark:border-stone-700">
-        <div className="flex items-center gap-2">
-          <div className="bg-stone-800 text-white p-1.5 rounded">
-            <Camera className="w-5 h-5 text-amber-400" />
-          </div>
-          <div>
-            <h2 className="text-xl sm:text-2xl font-black text-stone-900 dark:text-stone-100 font-newspaper-headline">
-              फोटो गैलरी एवं सांस्कृतिक झलकियां
-            </h2>
-            <p className="text-xs text-stone-500 dark:text-stone-400">
-              राजस्थान के मेले, ऐतिहासिक धरोहरें और जनजीवन के अनूठे रंग
-            </p>
-          </div>
+    <section className="mb-12">
+      <div className="pb-2.5 border-b-2 border-stone-900 dark:border-stone-200 mb-6 flex items-baseline justify-between">
+        <div>
+          <h2 className="text-xl sm:text-2xl font-black text-stone-950 dark:text-stone-50 font-newspaper-headline">
+            तस्वीरों में राजस्थान
+          </h2>
+          <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400 mt-0.5">
+            धरोहर, खेती, खेल और जनजीवन की प्रमुख झलकियाँ
+          </p>
         </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {galleries.map(album => (
-          <div
+          <article
             key={album.id}
             onClick={() => handleOpenAlbum(album)}
-            className="group cursor-pointer rounded-xl overflow-hidden border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 hover:shadow-lg transition-all"
+            className="group cursor-pointer rounded-lg overflow-hidden border border-stone-200 dark:border-stone-800 bg-white dark:bg-[#1B1A18]"
           >
-            <div className="aspect-16/9 relative overflow-hidden bg-stone-100 dark:bg-stone-800">
+            <div className="aspect-16/9 overflow-hidden bg-stone-200 dark:bg-stone-800">
               <img
                 src={album.coverImage}
                 alt={album.title}
-                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-              
-              <div className="absolute top-3 left-3 bg-black/70 backdrop-blur-xs text-white text-[11px] font-bold px-2 py-0.5 rounded flex items-center gap-1">
-                <ImageIcon className="w-3.5 h-3.5 text-amber-400" />
+            </div>
+
+            <div className="p-4">
+              <div className="flex items-center gap-2 text-xs text-stone-500 dark:text-stone-400 mb-1.5">
+                <span className="font-bold text-red-700 dark:text-red-400">{album.category}</span>
+                <span aria-hidden="true">·</span>
                 <span>{album.photos.length} तस्वीरें</span>
               </div>
-
-              <div className="absolute bottom-3 left-3 right-3 text-white">
-                <span className="text-[10px] text-amber-300 font-bold uppercase tracking-wider block mb-1">
-                  {album.category}
-                </span>
-                <h3 className="text-base sm:text-lg font-bold font-newspaper-headline leading-tight line-clamp-2">
-                  {album.title}
-                </h3>
-              </div>
+              <h3 className="text-base sm:text-lg font-bold font-newspaper-headline text-stone-950 dark:text-stone-50 group-hover:text-red-700 dark:group-hover:text-red-400 leading-snug mb-1 transition-colors">
+                {album.title}
+              </h3>
+              <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400 line-clamp-2">
+                {album.description}
+              </p>
             </div>
-
-            <div className="p-3.5 text-xs text-stone-600 dark:text-stone-300 line-clamp-2">
-              {album.description}
-            </div>
-          </div>
+          </article>
         ))}
       </div>
 
-      {/* Lightbox Modal */}
       {activeAlbum && (
         <div className="fixed inset-0 z-50 bg-black/95 flex flex-col justify-between p-4 sm:p-6 select-none">
-          {/* Top Bar */}
           <div className="flex items-center justify-between text-white border-b border-stone-800 pb-3">
             <div>
               <h3 className="text-base font-bold font-newspaper-headline truncate">
                 {activeAlbum.title}
               </h3>
-              <p className="text-xs text-stone-400">
+              <p className="text-xs text-stone-400 tabular-nums">
                 तस्वीर {photoIndex + 1} / {activeAlbum.photos.length}
               </p>
             </div>
             <button
+              type="button"
               onClick={() => setActiveAlbum(null)}
-              className="p-2 text-stone-400 hover:text-white rounded-lg hover:bg-stone-800"
+              className="p-2 text-stone-400 hover:text-white rounded-lg hover:bg-stone-800 cursor-pointer"
+              aria-label="बंद करें"
             >
               <X className="w-6 h-6" />
             </button>
           </div>
 
-          {/* Center Image */}
           <div className="relative flex-1 flex items-center justify-center my-4 overflow-hidden">
             <img
               src={activeAlbum.photos[photoIndex].url}
               alt={activeAlbum.photos[photoIndex].caption}
-              className="max-h-full max-w-full object-contain rounded shadow-2xl"
+              className="max-h-full max-w-full object-contain rounded"
             />
-
-            {/* Prev / Next controls */}
             <button
+              type="button"
               onClick={handlePrevPhoto}
-              className="absolute left-2 p-3 rounded-full bg-black/60 text-white hover:bg-red-700 transition-colors"
-              title="पिछली तस्वीर"
+              className="absolute left-2 p-2.5 rounded-full bg-black/60 text-white hover:bg-red-700 transition-colors cursor-pointer"
+              aria-label="पिछली तस्वीर"
             >
               <ChevronLeft className="w-6 h-6" />
             </button>
             <button
+              type="button"
               onClick={handleNextPhoto}
-              className="absolute right-2 p-3 rounded-full bg-black/60 text-white hover:bg-red-700 transition-colors"
-              title="अगली तस्वीर"
+              className="absolute right-2 p-2.5 rounded-full bg-black/60 text-white hover:bg-red-700 transition-colors cursor-pointer"
+              aria-label="अगली तस्वीर"
             >
               <ChevronRight className="w-6 h-6" />
             </button>
           </div>
 
-          {/* Caption Box */}
-          <div className="text-center text-white bg-stone-900/80 p-3 rounded-lg border border-stone-800">
-            <p className="text-sm font-medium">
-              {activeAlbum.photos[photoIndex].caption}
-            </p>
+          <div className="text-center text-white bg-stone-900/90 p-3 rounded-lg border border-stone-800">
+            <p className="text-sm font-medium">{activeAlbum.photos[photoIndex].caption}</p>
             {activeAlbum.photos[photoIndex].photographer && (
               <span className="text-xs text-stone-400 mt-1 block">
-                तस्वीर: {activeAlbum.photos[photoIndex].photographer}
+                फोटो: {activeAlbum.photos[photoIndex].photographer}
               </span>
             )}
           </div>

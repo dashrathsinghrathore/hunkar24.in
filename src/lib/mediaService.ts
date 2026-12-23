@@ -256,15 +256,60 @@ export async function uploadSingleMedia(
 
   onProgress?.(20);
 
-  // 1. Primary Upload: Supabase Storage
+  // 1. Primary Upload: New Firebase Storage (gen-lang-client-0802732225.firebasestorage.app)
   let primaryUrl = '';
-  let storageProvider: 'supabase' | 'local' = 'supabase';
+  let storageProvider: 'supabase' | 'local' = 'local';
   let storageBucket = mediaType === 'video' ? STORAGE_BUCKETS.VIDEOS : STORAGE_BUCKETS.IMAGES;
   let storagePath = '';
 
+  const { uploadMediaToFirebaseStorage } = await import('./firebase');
+  const fbRes = await uploadMediaToFirebaseStorage(
+    file,
+    mediaType === 'video' ? 'videos' : 'images',
+    file.name,
+    file.type
+  );
+  if (fbRes.success && fbRes.url) {
+    primaryUrl = fbRes.url;
+    storagePath = fbRes.path || '';
+    onProgress?.(85);
+    const fbAsset: MediaAsset = {
+      id: `med-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      mediaType,
+      sourceType: 'upload',
+      storageProvider: 'firebase',
+      storagePath,
+      mediaUrl: primaryUrl,
+      firebaseBackupUrl: primaryUrl,
+      firebaseStoragePath: storagePath,
+      mimeType: file.type,
+      fileSize: file.size,
+      displayOrder: 0,
+      backupStatus: 'backed_up',
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+    fetch('/api/media/assets', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(fbAsset)
+    }).catch(() => {});
+    onProgress?.(100);
+    return {
+      success: true,
+      url: primaryUrl,
+      storageProvider: 'local',
+      firebaseBackedUp: true,
+      firebaseBackupUrl: primaryUrl,
+      asset: fbAsset
+    };
+  }
+
+  // 2. Secondary Upload: Supabase Storage
   const sbResult = await uploadMediaFileToSupabase(file, mediaType);
   if (sbResult.success && sbResult.url) {
     primaryUrl = sbResult.url;
+    storageProvider = 'supabase';
     storageBucket = (sbResult.bucket as any) || storageBucket;
     storagePath = sbResult.storagePath || '';
     onProgress?.(60);

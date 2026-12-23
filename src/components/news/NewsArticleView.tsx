@@ -191,62 +191,63 @@ export const NewsArticleView: React.FC<NewsArticleViewProps> = ({ article, onBac
           {cleanTitle}
         </h1>
 
-        {/* Lead Deck / Summary — Guaranteed non-empty, cleanly formatted */}
-        <div className="text-base sm:text-lg font-medium text-stone-800 dark:text-stone-200 leading-normal border-l-4 border-red-700 pl-4 py-2 mb-4 bg-stone-100/70 dark:bg-stone-900/60 rounded-r">
-          <p>{cleanDesc}</p>
-        </div>
+        {/* Lead Deck / Summary */}
+        <p className="text-base sm:text-lg font-medium text-stone-700 dark:text-stone-300 leading-relaxed mb-5">
+          {cleanDesc}
+        </p>
 
-        {/* Action Ribbon: Audio Reader, Print, Share */}
-        <div className="flex items-center justify-between gap-3 py-2.5 my-2 border-y border-stone-200 dark:border-stone-800 text-xs no-print">
-          <div className="flex items-center gap-2 text-stone-500 dark:text-stone-400">
-            <span>{formatDate(article.publishedAt)}</span>
-          </div>
-          {/* Audio Listen */}
+        {/* Action Ribbon: Prominent Audio Listen, Date, Share */}
+        <div className="flex flex-wrap items-center justify-between gap-3 py-3 my-2 border-y border-stone-200 dark:border-stone-800 text-xs sm:text-sm no-print">
           <button
+            type="button"
             onClick={handleToggleAudio}
-            className={`flex items-center gap-2 px-3 py-1.5 rounded-lg font-bold transition-colors cursor-pointer ${
+            className={`min-h-[42px] flex items-center gap-2 px-4 py-2 rounded-lg font-bold text-sm border transition-colors cursor-pointer whitespace-nowrap ${
               isPlayingAudio
-                ? 'bg-red-700 text-white animate-pulse'
-                : 'bg-stone-100 dark:bg-stone-800 text-stone-800 dark:text-stone-200 hover:bg-stone-200'
+                ? 'bg-red-700 hover:bg-red-800 text-white border-red-700'
+                : 'bg-white dark:bg-[#1B1A18] hover:border-stone-500 text-stone-900 dark:text-stone-100 border-stone-300 dark:border-stone-700'
             }`}
           >
-            {isPlayingAudio ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4 text-red-600" />}
-            <span>{isPlayingAudio ? 'वाचन रोकें' : 'ऑडियो सुनें (Listen in Hindi)'}</span>
+            {isPlayingAudio ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4 text-red-700 dark:text-red-400" />}
+            <span>{isPlayingAudio ? 'वाचन रोकें' : 'खबर सुनें'}</span>
           </button>
+
+          <div className="flex items-center gap-2 text-stone-600 dark:text-stone-400">
+            <span>{formatDate(article.publishedAt)}</span>
+          </div>
 
           {/* Social Share Buttons */}
           <div className="flex items-center gap-1.5">
             <button
               onClick={shareWhatsApp}
-              className="p-2 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 transition-colors cursor-pointer"
+              className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 transition-colors cursor-pointer"
               title="व्हाट्सऐप पर शेयर करें"
             >
               <MessageCircle className="w-4 h-4" />
             </button>
             <button
               onClick={shareTelegram}
-              className="p-2 rounded-lg bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 hover:bg-sky-100 transition-colors cursor-pointer"
+              className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 hover:bg-sky-100 transition-colors cursor-pointer"
               title="टेलीग्राम पर शेयर करें"
             >
               <Send className="w-4 h-4" />
             </button>
             <button
               onClick={shareFacebook}
-              className="p-2 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 hover:bg-blue-100 transition-colors cursor-pointer"
+              className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 hover:bg-blue-100 transition-colors cursor-pointer"
               title="फेसबुक पर शेयर करें"
             >
               <Share2 className="w-4 h-4" />
             </button>
             <button
               onClick={handleCopyLink}
-              className="p-2 rounded-lg bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-200 transition-colors cursor-pointer"
+              className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-200 transition-colors cursor-pointer"
               title="लिंक कॉपी करें"
             >
               {copiedLink ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4" />}
             </button>
             <button
               onClick={() => window.print()}
-              className="p-2 rounded-lg bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-200 transition-colors cursor-pointer"
+              className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-200 transition-colors cursor-pointer"
               title="प्रिंट करें"
             >
               <Printer className="w-4 h-4" />

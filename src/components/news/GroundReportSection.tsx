@@ -1,5 +1,5 @@
 import React from 'react';
-import { ShieldCheck, MapPin, ArrowRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { useNews } from '../../context/NewsContext';
 import { ArticleCard } from './ArticleCard';
 
@@ -22,27 +22,27 @@ export const GroundReportSection: React.FC<GroundReportSectionProps> = ({ exclud
   if (groundReports.length === 0) return null;
 
   return (
-    <section className="mb-10">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 pb-2 border-b-2 border-red-800">
-        <div className="flex items-center gap-2">
-          <div className="bg-red-800 text-white p-1.5 rounded">
-            <ShieldCheck className="w-5 h-5" />
-          </div>
-          <div>
-            <h2 className="text-xl sm:text-2xl font-black text-stone-900 dark:text-stone-100 font-newspaper-headline">
-              हुंकार ग्राउंड रिपोर्ट: जनसरोकार की आवाज़
-            </h2>
-            <p className="text-xs text-stone-500 dark:text-stone-400">
-              गाँव, ढाणी और कस्बों से सीधी बेबाक और निष्पक्ष पड़ताल
-            </p>
-          </div>
+    <section className="mb-12">
+      <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 pb-2.5 border-b-2 border-stone-900 dark:border-stone-200 mb-6">
+        <div>
+          <h2 className="text-xl sm:text-2xl font-black text-stone-950 dark:text-stone-50 font-newspaper-headline">
+            खास रिपोर्ट
+          </h2>
+          <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400 mt-0.5">
+            गाँव, कस्बों और शहरों से सीधी ज़मीनी पड़ताल
+          </p>
         </div>
 
         <button
-          onClick={() => setSelectedCategory('ground-report')}
-          className="text-xs font-bold text-red-700 dark:text-red-400 hover:underline self-start sm:self-center"
+          type="button"
+          onClick={() => {
+            setSelectedCategory('ground-report');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+          className="inline-flex items-center gap-1 text-xs sm:text-sm font-bold text-red-700 dark:text-red-400 hover:underline self-start sm:self-auto cursor-pointer whitespace-nowrap"
         >
-          सभी ग्राउंड रिपोर्ट पढ़ें →
+          <span>सभी रिपोर्ट पढ़ें</span>
+          <ArrowRight className="w-3.5 h-3.5" />
         </button>
       </div>
 

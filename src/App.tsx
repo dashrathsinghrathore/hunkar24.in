@@ -5,7 +5,7 @@ import { MainHeader } from './components/header/MainHeader';
 import { NavBar } from './components/header/NavBar';
 import { MobileNavDrawer } from './components/header/MobileNavDrawer';
 import { BreakingTicker } from './components/breaking/BreakingTicker';
-import { MobileNewsSlider } from './components/news/MobileNewsSlider';
+import { RuralQuickBar } from './components/news/RuralQuickBar';
 import { HeroSection } from './components/news/HeroSection';
 import { RajasthanDistrictFeed } from './components/news/RajasthanDistrictFeed';
 import { AgricultureFarmersSection } from './components/news/AgricultureFarmersSection';
@@ -385,32 +385,25 @@ const NewsAppContent: React.FC = () => {
 
   const categoryTitle = CATEGORY_NAMES_HI[selectedCategory] || selectedCategory.toUpperCase();
 
-  // Public News Portal View — STRICTLY ZERO ADMIN BUTTONS OR LINKS
+  // Public News Portal View — Clean real Hindi newspaper broadsheet
   return (
-    <div className="min-h-screen flex flex-col bg-stone-50 dark:bg-stone-950 text-stone-900 dark:text-stone-100 transition-colors pb-16 sm:pb-0">
-      {/* Main Desktop / Mobile Header — Clean public presentation */}
+    <div className="min-h-screen flex flex-col bg-[#F8F7F4] dark:bg-[#121211] text-[#1A1918] dark:text-stone-100 transition-colors pb-16 sm:pb-0">
+      {/* Main Desktop / Mobile Header */}
       <MainHeader onOpenMobileMenu={() => setIsMobileMenuOpen(true)} />
 
-      {/* 3. Primary Sticky Categories Navigation Bar */}
+      {/* Section Navigation Strip */}
       <NavBar onOpenMobileMenu={() => setIsMobileMenuOpen(true)} />
 
-      {/* 4. Breaking News Scrolling Ticker */}
+      {/* Calm News Wire Ticker */}
       <BreakingTicker />
 
-      {/* 5. Top Leaderboard Advertisement Banner */}
-      <div className="max-w-7xl mx-auto px-4 w-full">
+      {/* Top Advertisement Placement */}
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 w-full">
         <AdBanner placement="top_header" />
       </div>
 
-      {/* 5.1 Mobile News Slider (Touch-swipeable, responsive headline slider below top banner) */}
-      {!activeArticle && (selectedCategory === 'all' || selectedCategory === 'home') && (
-        <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-8 w-full pt-2">
-          <MobileNewsSlider />
-        </div>
-      )}
-
-      {/* 6. Main Body Content Routing */}
-      <div className="flex-1 max-w-7xl mx-auto px-3 sm:px-4 lg:px-8 w-full py-4 sm:py-6">
+      {/* Main Content */}
+      <div className="flex-1 max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 w-full py-5 sm:py-7">
         {activeArticle ? (
           /* Single Article Reading View */
           <NewsArticleView
@@ -448,19 +441,19 @@ const NewsAppContent: React.FC = () => {
             </div>
 
             {/* Quick District / Category Switch Pills */}
-            <div className="flex items-center gap-2 overflow-x-auto pb-2 no-scrollbar text-xs">
-              <span className="text-stone-400 font-bold shrink-0">त्वरित ज़िला:</span>
-              {['jaipur', 'churu', 'sikar', 'bikaner', 'jodhpur', 'udaipur', 'ajmer'].map(d => (
+            <div className="flex items-center gap-2 overflow-x-auto pb-2 no-scrollbar text-sm">
+              <span className="text-stone-500 dark:text-stone-400 font-semibold shrink-0">अपना ज़िला चुनें:</span>
+              {['churu', 'bikaner', 'sikar', 'jhunjhunu', 'nagaur', 'jaipur', 'jodhpur', 'udaipur', 'ajmer'].map(d => (
                 <button
                   key={d}
                   onClick={() => {
                     setSelectedCategory(d);
                     setVisibleCount(9);
                   }}
-                  className={`px-2.5 py-1 rounded-full font-semibold shrink-0 transition-colors cursor-pointer ${
+                  className={`min-h-[38px] px-3.5 py-1.5 rounded-lg font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                     selectedCategory === d
-                      ? 'bg-red-700 text-white font-bold'
-                      : 'bg-stone-200 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-300'
+                      ? 'bg-red-700 text-white'
+                      : 'bg-stone-200 dark:bg-stone-800 text-stone-800 dark:text-stone-200 hover:bg-stone-300 dark:hover:bg-stone-700'
                   }`}
                 >
                   {CATEGORY_NAMES_HI[d] || d}
@@ -521,6 +514,9 @@ const NewsAppContent: React.FC = () => {
         ) : (
           /* Comprehensive Homepage Layout */
           <>
+            {/* Quick Simple-Hindi Access Bar for Rural & Local Readers */}
+            <RuralQuickBar onSelectCategory={() => setVisibleCount(9)} />
+
             {/* Section A: 3-Tier Hero Section (Lead Story + Secondary + Fast Feed) */}
             <HeroSection />
 
@@ -546,17 +542,17 @@ const NewsAppContent: React.FC = () => {
             <PhotoGallerySection />
 
             {/* Section G: Trending & Most Read vs Latest Feed */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 my-8">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 my-10">
               {/* Latest News Feed (8 cols) */}
-              <div className="lg:col-span-8 space-y-4">
-                <div className="flex items-center justify-between pb-2 border-b-2 border-stone-800 dark:border-stone-700">
-                  <h3 className="text-xl font-black font-newspaper-headline text-stone-900 dark:text-stone-100">
-                    ताज़ा खबरें एवं प्रादेशिक हलचल
+              <div className="lg:col-span-8">
+                <div className="flex items-baseline justify-between pb-2.5 border-b-2 border-stone-900 dark:border-stone-200 mb-2">
+                  <h3 className="text-xl sm:text-2xl font-black font-newspaper-headline text-stone-950 dark:text-stone-50">
+                    अन्य ताज़ा खबरें
                   </h3>
-                  <span className="text-xs text-stone-500 font-medium">निरंतर अद्यतन</span>
+                  <span className="text-xs text-stone-500 dark:text-stone-400">देश व राजस्थान</span>
                 </div>
 
-                <div className="space-y-4">
+                <div>
                   {homepageLatestFeed.map(art => (
                     <ArticleCard key={art.id} article={art} layout="horizontal" />
                   ))}

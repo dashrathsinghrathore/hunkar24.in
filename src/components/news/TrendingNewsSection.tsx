@@ -1,13 +1,11 @@
-import React, { useState } from 'react';
-import { TrendingUp, Flame, Clock } from 'lucide-react';
+import React from 'react';
 import { useNews } from '../../context/NewsContext';
 import { Article } from '../../types';
+import { sanitizeHeadline } from '../../utils/newsUtils';
 
 export const TrendingNewsSection: React.FC = () => {
   const { articles, setActiveArticle } = useNews();
-  const [filterPeriod, setFilterPeriod] = useState<'today' | 'week'>('today');
 
-  // Trending stories: newest published stories first
   const trendingArticles = articles
     .filter(a => a.status === 'published')
     .sort((a, b) => {
@@ -23,62 +21,36 @@ export const TrendingNewsSection: React.FC = () => {
   };
 
   return (
-    <div className="bg-white dark:bg-stone-900 rounded-xl border border-stone-200 dark:border-stone-800 p-4 shadow-xs">
-      <div className="flex items-center justify-between pb-3 mb-3 border-b border-stone-200 dark:border-stone-800">
-        <div className="flex items-center gap-2">
-          <Flame className="w-5 h-5 text-red-600 fill-current" />
-          <h3 className="text-base font-extrabold font-newspaper-headline text-stone-900 dark:text-stone-100">
-            ट्रेंडिंग: सबसे ज्यादा पढ़ी गई
-          </h3>
-        </div>
-
-        <div className="flex items-center bg-stone-100 dark:bg-stone-800 rounded p-0.5 text-xs">
-          <button
-            onClick={() => setFilterPeriod('today')}
-            className={`px-2 py-0.5 rounded font-bold ${
-              filterPeriod === 'today' ? 'bg-white dark:bg-stone-700 text-red-700 dark:text-red-400 shadow-xs' : 'text-stone-500'
-            }`}
-          >
-            24 घंटे
-          </button>
-          <button
-            onClick={() => setFilterPeriod('week')}
-            className={`px-2 py-0.5 rounded font-bold ${
-              filterPeriod === 'week' ? 'bg-white dark:bg-stone-700 text-red-700 dark:text-red-400 shadow-xs' : 'text-stone-500'
-            }`}
-          >
-            इस सप्ताह
-          </button>
-        </div>
+    <div className="bg-white dark:bg-[#1B1A18] rounded-lg border border-stone-200 dark:border-stone-800 p-5">
+      <div className="pb-2.5 mb-1 border-b-2 border-stone-900 dark:border-stone-200">
+        <h3 className="text-base font-extrabold font-newspaper-headline text-stone-950 dark:text-stone-50">
+          सबसे ज़्यादा पढ़ी गई खबरें
+        </h3>
       </div>
 
-      <div className="space-y-3">
+      <div className="divide-y divide-stone-200 dark:divide-stone-800">
         {trendingArticles.map((article, index) => (
-          <div
+          <button
             key={article.id}
+            type="button"
             onClick={() => handleOpen(article)}
-            className="group cursor-pointer flex items-start gap-3 py-2 border-b border-stone-100 dark:border-stone-800/60 last:border-0 hover:bg-stone-50 dark:hover:bg-stone-800/40 p-1.5 rounded transition-colors"
+            className="w-full text-left group cursor-pointer flex items-start gap-3.5 py-3.5 last:pb-1"
           >
-            {/* Rank index */}
-            <span className="text-2xl font-black font-mono text-stone-300 dark:text-stone-700 group-hover:text-red-600 w-6 text-center shrink-0">
+            <span className="text-2xl font-black tabular-nums text-stone-300 dark:text-stone-700 group-hover:text-red-700 dark:group-hover:text-red-400 leading-none w-7 shrink-0 pt-0.5 transition-colors">
               0{index + 1}
             </span>
 
-            <div className="flex-1">
-              <div className="flex items-center gap-1.5 text-[11px] text-stone-500 mb-1">
-                {article.district && (
-                  <span className="font-bold text-red-700 dark:text-red-400">{article.district}</span>
-                )}
-                <span className="flex items-center gap-1 font-medium">
-                  <Clock className="w-3 h-3 text-amber-500" />
-                  <span>{article.readingTimeMinutes || 2} मिनट</span>
+            <div className="flex-1 min-w-0">
+              {article.district && (
+                <span className="block text-xs font-bold text-red-700 dark:text-red-400 mb-0.5">
+                  {article.district}
                 </span>
-              </div>
-              <h4 className="text-xs font-bold text-stone-900 dark:text-stone-100 group-hover:text-red-700 dark:group-hover:text-red-400 font-newspaper-headline leading-snug line-clamp-2">
-                {article.headline}
+              )}
+              <h4 className="text-sm font-bold text-stone-900 dark:text-stone-100 group-hover:text-red-700 dark:group-hover:text-red-400 font-newspaper-headline leading-snug line-clamp-2 transition-colors">
+                {sanitizeHeadline(article.headline)}
               </h4>
             </div>
-          </div>
+          </button>
         ))}
       </div>
     </div>

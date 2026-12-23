@@ -1,19 +1,15 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import {
-  AlertCircle,
   ChevronLeft,
   ChevronRight,
   Pause,
   Play,
-  List,
   X,
-  Radio,
-  Clock,
-  ExternalLink
+  ArrowUpRight
 } from 'lucide-react';
 import { useNews } from '../../context/NewsContext';
 import { deduplicateBreakingNews, areHeadlinesDuplicate } from '../../utils/deduplication';
-import { BreakingNewsItem, Article } from '../../types';
+import { BreakingNewsItem } from '../../types';
 
 export const BreakingTicker: React.FC = () => {
   const { breakingNews, articles, setActiveArticle } = useNews();
@@ -21,7 +17,6 @@ export const BreakingTicker: React.FC = () => {
   const [isPaused, setIsPaused] = useState(false);
   const [showAllDrawer, setShowAllDrawer] = useState(false);
 
-  // Combine dedicated breaking news items + latest published articles (newest always #1)
   const activeItems = useMemo(() => {
     const rawBreaking = breakingNews
       .filter(item => item.isActive)
@@ -31,10 +26,9 @@ export const BreakingTicker: React.FC = () => {
         return (a.priority || 99) - (b.priority || 99);
       });
 
-    // Map latest published articles into bulletin news items
     const articleBulletins: BreakingNewsItem[] = articles
       .filter(a => a.status === 'published')
-      .slice(0, 30)
+      .slice(0, 20)
       .map((a, idx) => ({
         id: `art-bulletin-${a.id}`,
         text: a.headline,
@@ -46,10 +40,7 @@ export const BreakingTicker: React.FC = () => {
         createdAt: a.publishedAt
       }));
 
-    // Merge and deduplicate by headline
-    const combined = [...rawBreaking, ...articleBulletins];
-    const unique = deduplicateBreakingNews(combined);
-    return unique.slice(0, 35);
+    return deduplicateBreakingNews([...rawBreaking, ...articleBulletins]).slice(0, 24);
   }, [breakingNews, articles]);
 
   const topBreakingId = activeItems[0]?.id;
@@ -57,12 +48,11 @@ export const BreakingTicker: React.FC = () => {
     setCurrentIndex(0);
   }, [topBreakingId]);
 
-  // Auto-cycle ticker every 4.5 seconds
   useEffect(() => {
     if (isPaused || activeItems.length <= 1 || showAllDrawer) return;
     const timer = setInterval(() => {
       setCurrentIndex(prev => (prev + 1) % activeItems.length);
-    }, 4500);
+    }, 5000);
     return () => clearInterval(timer);
   }, [isPaused, activeItems.length, showAllDrawer]);
 
@@ -70,13 +60,8 @@ export const BreakingTicker: React.FC = () => {
 
   const currentItem = activeItems[currentIndex % activeItems.length];
 
-  const handleNext = () => {
-    setCurrentIndex(prev => (prev + 1) % activeItems.length);
-  };
-
-  const handlePrev = () => {
-    setCurrentIndex(prev => (prev - 1 + activeItems.length) % activeItems.length);
-  };
+  const handleNext = () => setCurrentIndex(prev => (prev + 1) % activeItems.length);
+  const handlePrev = () => setCurrentIndex(prev => (prev - 1 + activeItems.length) % activeItems.length);
 
   const handleClickItem = (itemToOpen: BreakingNewsItem = currentItem) => {
     let art = itemToOpen.linkArticleId ? articles.find(a => a.id === itemToOpen.linkArticleId) : null;
@@ -92,138 +77,107 @@ export const BreakingTicker: React.FC = () => {
 
   return (
     <>
-      <div id="breaking-ticker" className="bg-red-950 text-white border-b border-red-800 text-xs sm:text-sm overflow-hidden select-none relative z-30">
-        <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-8 py-2 flex items-center gap-2 sm:gap-3">
-          {/* Urgent Label Badge with Live Pulsing Dot */}
-          <div className="flex items-center gap-1.5 bg-red-600 text-white font-extrabold px-2.5 py-1 rounded text-xs uppercase tracking-wider shrink-0 shadow-xs">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-200 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-white"></span>
-            </span>
-            <AlertCircle className="w-3.5 h-3.5 fill-current" />
-            <span className="font-black">बुलेटिन 24</span>
-          </div>
+      <div
+        id="breaking-ticker"
+        className="bg-[#181716] dark:bg-black text-stone-100 border-b border-stone-800 select-none"
+      >
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-10 flex items-center gap-3">
+          <span className="bg-red-700 text-white text-xs font-bold px-2.5 py-0.5 rounded-sm shrink-0 whitespace-nowrap">
+            ताज़ा
+          </span>
 
-          {/* Ticker Headline Content */}
-          <div
-            className="flex-1 overflow-hidden cursor-pointer group"
+          <button
+            type="button"
+            className="flex-1 text-left overflow-hidden cursor-pointer group"
             onClick={() => handleClickItem(currentItem)}
             onMouseEnter={() => setIsPaused(true)}
             onMouseLeave={() => setIsPaused(false)}
           >
-            <div className="flex items-center gap-2 truncate">
-              {currentItem.category && (
-                <span className="hidden sm:inline-block text-[10px] uppercase font-bold bg-red-900/80 text-red-200 px-1.5 py-0.5 rounded shrink-0">
-                  {currentItem.category}
-                </span>
-              )}
-              <span className="truncate font-semibold text-red-50 text-xs sm:text-sm tracking-wide group-hover:underline">
-                {currentItem.text}
-              </span>
-            </div>
-          </div>
+            <span className="block truncate text-xs sm:text-sm font-medium text-stone-100 group-hover:text-white group-hover:underline">
+              {currentItem.text}
+            </span>
+          </button>
 
-          {/* Controls & All Bulletins Trigger */}
-          <div className="flex items-center gap-1 shrink-0 text-red-200">
+          <div className="flex items-center gap-1 shrink-0 text-stone-400">
             <button
+              type="button"
               onClick={() => setIsPaused(prev => !prev)}
-              className="p-1 hover:text-white rounded hover:bg-red-900/50 transition-colors"
-              title={isPaused ? 'प्ले करें' : 'रोकें'}
+              className="p-1 hover:text-white transition-colors cursor-pointer"
+              title={isPaused ? 'चालू करें' : 'रोकें'}
+              aria-label={isPaused ? 'चालू करें' : 'रोकें'}
             >
               {isPaused ? <Play className="w-3.5 h-3.5" /> : <Pause className="w-3.5 h-3.5" />}
             </button>
             <button
+              type="button"
               onClick={handlePrev}
-              className="p-1 hover:text-white rounded hover:bg-red-900/50 transition-colors"
+              className="p-1 hover:text-white transition-colors cursor-pointer"
               title="पिछली खबर"
+              aria-label="पिछली खबर"
             >
               <ChevronLeft className="w-3.5 h-3.5" />
             </button>
-            <span className="text-[11px] font-mono px-1 font-bold text-red-300">
-              {currentIndex + 1}/{activeItems.length}
-            </span>
             <button
+              type="button"
               onClick={handleNext}
-              className="p-1 hover:text-white rounded hover:bg-red-900/50 transition-colors"
+              className="p-1 hover:text-white transition-colors cursor-pointer"
               title="अगली खबर"
+              aria-label="अगली खबर"
             >
               <ChevronRight className="w-3.5 h-3.5" />
             </button>
-
-            {/* View All Bulletins Modal Button */}
             <button
+              type="button"
               onClick={() => setShowAllDrawer(true)}
-              className="hidden sm:flex items-center gap-1 ml-1 px-2 py-0.5 rounded bg-red-900/80 hover:bg-red-800 text-[11px] font-bold text-white transition-colors cursor-pointer border border-red-700/60"
-              title="सभी ताज़ा बुलेटिन खबरें देखें"
+              className="hidden sm:inline-block ml-2 pl-2 border-l border-stone-700 text-xs font-semibold text-stone-300 hover:text-white transition-colors cursor-pointer whitespace-nowrap"
             >
-              <List className="w-3 h-3" />
-              <span>सभी बुलेटिन</span>
+              सभी ({activeItems.length})
             </button>
           </div>
         </div>
       </div>
 
-      {/* Full Bulletin Headlines Modal / Drawer */}
       {showAllDrawer && (
-        <div className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-3 sm:p-4 backdrop-blur-xs">
-          <div className="bg-white dark:bg-stone-900 rounded-2xl w-full max-w-2xl max-h-[85vh] flex flex-col border border-stone-200 dark:border-stone-800 shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
-            {/* Modal Header */}
-            <div className="p-4 bg-red-700 text-white flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Radio className="w-5 h-5 animate-pulse" />
-                <div>
-                  <h3 className="text-base font-black font-newspaper-headline">
-                    हुंकार 24 — लाइव बुलेटिन बोर्ड
-                  </h3>
-                  <p className="text-[11px] text-red-100">
-                    कुल {activeItems.length} ताज़ा एवं ब्रेकिंग समाचार सुर्खियां
-                  </p>
-                </div>
+        <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-3 sm:p-4">
+          <div className="bg-white dark:bg-[#1B1A18] rounded-xl w-full max-w-2xl max-h-[82vh] flex flex-col border border-stone-200 dark:border-stone-800 shadow-2xl overflow-hidden">
+            <div className="px-5 py-4 border-b border-stone-200 dark:border-stone-800 flex items-center justify-between">
+              <div>
+                <h3 className="text-lg font-bold font-newspaper-headline text-stone-900 dark:text-stone-100">
+                  आज की प्रमुख सुर्खियाँ
+                </h3>
+                <p className="text-xs text-stone-500 dark:text-stone-400">
+                  कुल {activeItems.length} ताज़ा समाचार
+                </p>
               </div>
               <button
+                type="button"
                 onClick={() => setShowAllDrawer(false)}
-                className="p-1.5 rounded-lg hover:bg-red-800 text-white transition-colors"
+                className="p-1.5 rounded-lg text-stone-500 hover:text-stone-900 dark:hover:text-white hover:bg-stone-100 dark:hover:bg-stone-800 cursor-pointer"
+                aria-label="बंद करें"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            {/* List of all bulletin headlines */}
-            <div className="p-4 overflow-y-auto space-y-2.5 divide-y divide-stone-100 dark:divide-stone-800 flex-1">
+            <div className="px-5 py-2 overflow-y-auto divide-y divide-stone-200 dark:divide-stone-800 flex-1">
               {activeItems.map((item, idx) => (
-                <div
+                <button
                   key={item.id || idx}
+                  type="button"
                   onClick={() => handleClickItem(item)}
-                  className="pt-2.5 first:pt-0 cursor-pointer hover:bg-stone-50 dark:hover:bg-stone-800/50 p-2 rounded-xl transition-colors group flex items-start justify-between gap-3"
+                  className="w-full py-3.5 text-left flex items-start justify-between gap-3 group cursor-pointer"
                 >
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs font-mono font-bold text-red-700 dark:text-red-400">
-                        #{idx + 1}
-                      </span>
-                      {item.category && (
-                        <span className="text-[10px] uppercase font-bold bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 px-1.5 py-0.5 rounded">
-                          {item.category}
-                        </span>
-                      )}
-                    </div>
-                    <h4 className="text-sm font-semibold text-stone-900 dark:text-stone-100 group-hover:text-red-700 dark:group-hover:text-red-400 transition-colors leading-snug">
+                  <div className="flex items-start gap-3">
+                    <span className="text-sm font-bold tabular-nums text-stone-400 w-6 shrink-0 pt-0.5">
+                      {String(idx + 1).padStart(2, '0')}
+                    </span>
+                    <span className="text-sm font-semibold text-stone-900 dark:text-stone-100 group-hover:text-red-700 dark:group-hover:text-red-400 leading-snug">
                       {item.text}
-                    </h4>
+                    </span>
                   </div>
-                  <ExternalLink className="w-4 h-4 text-stone-400 group-hover:text-red-600 shrink-0 mt-1" />
-                </div>
+                  <ArrowUpRight className="w-4 h-4 text-stone-400 group-hover:text-red-700 shrink-0 mt-0.5" />
+                </button>
               ))}
-            </div>
-
-            {/* Modal Footer */}
-            <div className="p-3 bg-stone-100 dark:bg-stone-850 border-t border-stone-200 dark:border-stone-800 flex justify-end">
-              <button
-                onClick={() => setShowAllDrawer(false)}
-                className="px-4 py-1.5 rounded-lg bg-stone-800 text-white text-xs font-bold hover:bg-stone-700 transition-colors"
-              >
-                बंद करें
-              </button>
             </div>
           </div>
         </div>
@@ -231,4 +185,3 @@ export const BreakingTicker: React.FC = () => {
     </>
   );
 };
-
