@@ -1,16 +1,19 @@
 /**
- * HUNKAR 24 (हुंकार 24) - Dynamic Google SEO & Premium OpenGraph Card Manager
- * Dynamically updates document title, OpenGraph tags, Twitter cards, canonical link,
- * and Schema.org JSON-LD (NewsArticle / CollectionPage / BreadcrumbList) for Google Search & social cards.
+ * HUNKAR 24 (हुंकार 24) - Dynamic Google SEO, News Tags & OpenGraph Manager
+ * Dynamically updates title, description, keywords, news_keywords, article:tag,
+ * OpenGraph/Twitter cards, canonical URL, and Schema.org JSON-LD (NewsArticle,
+ * CollectionPage, BreadcrumbList, Speakable) for Google Search, Google News & WhatsApp.
  */
 
 import { Article } from '../types';
 import { SITE_CONFIG } from '../config/siteConfig';
 import { sanitizeHeadline, sanitizeSummary } from './newsUtils';
 
-const DEFAULT_TITLE = 'HUNKAR 24 – राजस्थान की बुलंद आवाज़ | ताज़ा हिंदी समाचार';
+const DEFAULT_TITLE = 'HUNKAR 24 – राजस्थान व चूरू की ताज़ा हिंदी खबरें';
 const DEFAULT_DESCRIPTION =
-  'राजस्थान एवं देश-विदेश की निष्पक्ष ताज़ा खबरें, ब्रेकिंग न्यूज़, ग्राउंड रिपोर्ट, सरकारी योजनाएं, RPSC/REET रोज़गार व मंडी भाव पढ़ें HUNKAR 24 (हुंकार 24) पर।';
+  'चूरू, बीकानेर, सीकर, जयपुर और पूरे राजस्थान की ताज़ा खबरें, सरकारी योजनाएं, फसल बीमा, मंडी भाव व RPSC/REET भर्ती अपडेट पढ़ें हुंकार 24 पर।';
+const DEFAULT_KEYWORDS =
+  'Hunkar 24, हुंकार 24, Churu News, चूरू समाचार, Rajasthan News Hindi, राजस्थान की ताज़ा खबरें, Sikar News, Bikaner News, Jhunjhunu News, Nagaur News, Jaipur News, Mandi Bhav Rajasthan, मंडी भाव, सरकारी योजनाएं, PMFBY, RPSC, REET, Sarkari Naukri Rajasthan, हिंदी समाचार';
 const SHARE_CARD_PATH = '/assets/hunkar24-share-card.jpg';
 const BRAND_LOGO_PATH = '/assets/hunkar24-logo.png';
 const SCHEMA_SCRIPT_ID = 'hunkar24-dynamic-article-schema';
@@ -26,6 +29,18 @@ function setMetaTag(selector: string, attr: string, value: string) {
     }
   }
   element.setAttribute(attr, value);
+}
+
+function replaceArticleTags(tags: string[]) {
+  document.querySelectorAll('meta[property="article:tag"]').forEach(el => el.remove());
+  tags.slice(0, 10).forEach(tag => {
+    const clean = tag.trim();
+    if (!clean) return;
+    const meta = document.createElement('meta');
+    meta.setAttribute('property', 'article:tag');
+    meta.setAttribute('content', clean);
+    document.head.appendChild(meta);
+  });
 }
 
 function setCanonical(url: string) {
@@ -55,7 +70,7 @@ function upsertDynamicSchema(data: object | null) {
 }
 
 /**
- * Updates Google SEO, OpenGraph, Twitter Card, and Schema.org JSON-LD for category / district / homepage views
+ * Updates Google SEO, OpenGraph, Twitter Card, Keywords & Schema.org JSON-LD for category / district / homepage views
  */
 export function updateCategorySEO(categorySlug: string, categoryTitleHi: string) {
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
@@ -67,16 +82,25 @@ export function updateCategorySEO(categorySlug: string, categoryTitleHi: string)
   const pageUrl = isHome ? `${baseUrl}/` : `${baseUrl}/${encodeURIComponent(categorySlug)}`;
   const pageTitle = isHome
     ? DEFAULT_TITLE
-    : `${categoryTitleHi} समाचार – ताज़ा खबरें व अपडेट्स | HUNKAR 24 (हुंकार 24)`;
+    : `${categoryTitleHi} समाचार – ताज़ा खबरें | HUNKAR 24`;
   const pageDesc = isHome
     ? DEFAULT_DESCRIPTION
-    : `${categoryTitleHi} से जुड़ी ताज़ा खबरें, ब्रेकिंग न्यूज़, ग्राउंड रिपोर्ट, प्रशासनिक अपडेट्स व स्थानीय समाचार पढ़ें HUNKAR 24 (हुंकार 24) पर।`;
+    : `${categoryTitleHi} की ताज़ा खबरें, ज़मीनी रिपोर्ट, मौसम, मंडी भाव और प्रमुख सरकारी अपडेट पढ़ें हुंकार 24 (HUNKAR 24) पर।`;
+  const pageKeywords = isHome
+    ? DEFAULT_KEYWORDS
+    : `${categoryTitleHi} समाचार, ${categoryTitleHi} News, ${categorySlug} Rajasthan, Hunkar 24, हुंकार 24, ताज़ा हिंदी खबरें, ${DEFAULT_KEYWORDS}`;
 
+  document.documentElement.lang = 'hi';
   document.title = pageTitle;
   setCanonical(pageUrl);
+  replaceArticleTags([]);
 
   setMetaTag('meta[name="description"]', 'content', pageDesc);
+  setMetaTag('meta[name="keywords"]', 'content', pageKeywords);
+  setMetaTag('meta[name="news_keywords"]', 'content', pageKeywords);
+
   setMetaTag('meta[property="og:type"]', 'content', 'website');
+  setMetaTag('meta[property="og:locale"]', 'content', 'hi_IN');
   setMetaTag('meta[property="og:site_name"]', 'content', 'HUNKAR 24 (हुंकार 24)');
   setMetaTag('meta[property="og:title"]', 'content', pageTitle);
   setMetaTag('meta[property="og:description"]', 'content', pageDesc);
@@ -114,7 +138,7 @@ export function updateCategorySEO(categorySlug: string, categoryTitleHi: string)
           {
             '@type': 'ListItem',
             'position': 1,
-            'name': 'होम (Home)',
+            'name': 'होम',
             'item': `${baseUrl}/`
           },
           {
@@ -130,7 +154,7 @@ export function updateCategorySEO(categorySlug: string, categoryTitleHi: string)
 }
 
 /**
- * Updates page SEO tags dynamically when viewing a specific news article
+ * Updates page SEO, article:tag, news_keywords & rich NewsArticle JSON-LD when viewing an article
  */
 export function updateArticleSEO(article: Article | null) {
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
@@ -154,17 +178,32 @@ export function updateArticleSEO(article: Article | null) {
       : rawImg.startsWith('http')
       ? rawImg
       : `${baseUrl}${rawImg.startsWith('/') ? '' : '/'}${rawImg}`;
-  const pageTitle = `${cleanTitle} | HUNKAR 24 (हुंकार 24)`;
+  const pageTitle = `${cleanTitle} | HUNKAR 24`;
 
-  // 1. Update Title and Canonical
+  const articleTags = Array.from(
+    new Set([
+      ...(article.tags || []),
+      ...(article.district ? [article.district] : []),
+      ...(article.category ? [article.category] : []),
+      'राजस्थान',
+      'हुंकार 24',
+      'Hunkar 24'
+    ])
+  ).filter(Boolean);
+  const keywordsStr = articleTags.join(', ');
+  const wordCount = (article.content || cleanDesc).trim().split(/\s+/).filter(Boolean).length;
+
+  document.documentElement.lang = 'hi';
   document.title = pageTitle;
   setCanonical(pageUrl);
 
-  // 2. Standard Meta Description
   setMetaTag('meta[name="description"]', 'content', cleanDesc);
+  setMetaTag('meta[name="keywords"]', 'content', keywordsStr);
+  setMetaTag('meta[name="news_keywords"]', 'content', keywordsStr);
+  replaceArticleTags(articleTags);
 
-  // 3. OpenGraph Tags (Facebook, WhatsApp, LinkedIn, Telegram)
   setMetaTag('meta[property="og:type"]', 'content', 'article');
+  setMetaTag('meta[property="og:locale"]', 'content', 'hi_IN');
   setMetaTag('meta[property="og:site_name"]', 'content', 'HUNKAR 24 (हुंकार 24)');
   setMetaTag('meta[property="og:title"]', 'content', cleanTitle);
   setMetaTag('meta[property="og:description"]', 'content', cleanDesc);
@@ -172,6 +211,7 @@ export function updateArticleSEO(article: Article | null) {
   setMetaTag('meta[property="og:image:secure_url"]', 'content', imageUrl);
   setMetaTag('meta[property="og:image:alt"]', 'content', cleanTitle);
   setMetaTag('meta[property="og:url"]', 'content', pageUrl);
+  setMetaTag('meta[property="article:author"]', 'content', 'HUNKAR 24 News Network');
   if (article.publishedAt) {
     setMetaTag('meta[property="article:published_time"]', 'content', article.publishedAt);
   }
@@ -182,14 +222,12 @@ export function updateArticleSEO(article: Article | null) {
     setMetaTag('meta[property="article:section"]', 'content', article.category);
   }
 
-  // 4. Twitter / X Card Tags
   setMetaTag('meta[name="twitter:card"]', 'content', 'summary_large_image');
   setMetaTag('meta[name="twitter:title"]', 'content', cleanTitle);
   setMetaTag('meta[name="twitter:description"]', 'content', cleanDesc);
   setMetaTag('meta[name="twitter:image"]', 'content', imageUrl);
   setMetaTag('meta[name="twitter:image:alt"]', 'content', cleanTitle);
 
-  // 5. Schema.org NewsArticle + BreadcrumbList JSON-LD structured data for Google Search & Google News
   upsertDynamicSchema({
     '@context': 'https://schema.org',
     '@graph': [
@@ -205,6 +243,12 @@ export function updateArticleSEO(article: Article | null) {
         'datePublished': article.publishedAt,
         'dateModified': article.updatedAt || article.publishedAt,
         'inLanguage': 'hi-IN',
+        'isAccessibleForFree': true,
+        'wordCount': wordCount,
+        'speakable': {
+          '@type': 'SpeakableSpecification',
+          'cssSelector': ['h1', 'header p']
+        },
         'author': {
           '@type': 'NewsMediaOrganization',
           'name': 'HUNKAR 24',
@@ -223,7 +267,7 @@ export function updateArticleSEO(article: Article | null) {
           }
         },
         'articleSection': article.category,
-        'keywords': article.tags && article.tags.length > 0 ? article.tags.join(', ') : 'राजस्थान, ताज़ा खबर'
+        'keywords': keywordsStr
       },
       {
         '@type': 'BreadcrumbList',
@@ -231,7 +275,7 @@ export function updateArticleSEO(article: Article | null) {
           {
             '@type': 'ListItem',
             'position': 1,
-            'name': 'होम (Home)',
+            'name': 'होम',
             'item': `${baseUrl}/`
           },
           {

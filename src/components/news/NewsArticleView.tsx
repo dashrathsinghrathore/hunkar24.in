@@ -39,14 +39,14 @@ export const NewsArticleView: React.FC<NewsArticleViewProps> = ({ article, onBac
   const {
     articles,
     setActiveArticle,
-    setIsReportIssueOpen,
+    setSelectedCategory,
     fontSize,
-    toggleArticleLike
+    setFontSize
   } = useNews();
 
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
-  const [liked, setLiked] = useState(false);
+  const [activeImgIdx, setActiveImgIdx] = useState(0);
 
   // Sanitized content and dynamic read time estimation
   const cleanTitle = sanitizeHeadline(article.headline);
@@ -62,10 +62,11 @@ export const NewsArticleView: React.FC<NewsArticleViewProps> = ({ article, onBac
     };
   }, [article]);
 
-  // Stop audio speech when navigating away
+  // Reset gallery index and stop audio speech when navigating away
   useEffect(() => {
+    setActiveImgIdx(0);
     return () => {
-      if ('speechSynthesis' in window) {
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
         window.speechSynthesis.cancel();
       }
     };
@@ -103,11 +104,31 @@ export const NewsArticleView: React.FC<NewsArticleViewProps> = ({ article, onBac
     setTimeout(() => setCopiedLink(false), 2500);
   };
 
-  const handleLike = () => {
-    if (!liked) {
-      toggleArticleLike(article.id);
-      setLiked(true);
-    }
+  const handleTagClick = (tag: string) => {
+    const clean = tag.toLowerCase().trim();
+    const map: Record<string, string> = {
+      'चूरू': 'churu',
+      'बीकानेर': 'bikaner',
+      'सीकर': 'sikar',
+      'झुंझुनूं': 'jhunjhunu',
+      'नागौर': 'nagaur',
+      'जयपुर': 'jaipur',
+      'राजस्थान': 'rajasthan',
+      'किसान': 'agriculture',
+      'कृषि': 'agriculture',
+      'मंडी भाव': 'agriculture',
+      'सरकारी योजना': 'schemes',
+      'योजना': 'schemes',
+      'भर्ती': 'jobs',
+      'शिक्षा': 'education',
+      'खेल': 'sports',
+      'राष्ट्रीय': 'national',
+      'देश': 'national'
+    };
+    const target = map[clean] || article.category || 'all';
+    setActiveArticle(null);
+    setSelectedCategory(target);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   // Social shares
@@ -212,43 +233,70 @@ export const NewsArticleView: React.FC<NewsArticleViewProps> = ({ article, onBac
           </button>
 
           <div className="flex items-center gap-2 text-stone-600 dark:text-stone-400">
-            <span>{formatDate(article.publishedAt)}</span>
+            <div className="inline-flex items-center rounded-lg border border-stone-200 dark:border-stone-700 overflow-hidden bg-white dark:bg-[#1B1A18]" role="group" aria-label="अक्षर आकार">
+              {(['normal', 'large', 'extra-large'] as const).map((sz, i) => (
+                <button
+                  key={sz}
+                  type="button"
+                  onClick={() => setFontSize(sz)}
+                  className={`min-w-[36px] min-h-[38px] px-2 font-bold text-xs transition-colors cursor-pointer ${
+                    fontSize === sz
+                      ? 'bg-red-700 text-white'
+                      : 'text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800'
+                  }`}
+                  title={sz === 'normal' ? 'सामान्य अक्षर' : sz === 'large' ? 'बड़े अक्षर' : 'बहुत बड़े अक्षर'}
+                >
+                  {i === 0 ? 'अ-' : i === 1 ? 'अ' : 'अ+'}
+                </button>
+              ))}
+            </div>
+            <span className="hidden sm:inline text-xs">{formatDate(article.publishedAt)}</span>
           </div>
 
           {/* Social Share Buttons */}
           <div className="flex items-center gap-1.5">
             <button
+              type="button"
               onClick={shareWhatsApp}
-              className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 transition-colors cursor-pointer"
+              className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 transition-colors cursor-pointer"
               title="व्हाट्सऐप पर शेयर करें"
+              aria-label="व्हाट्सऐप पर शेयर करें"
             >
               <MessageCircle className="w-4 h-4" />
             </button>
             <button
+              type="button"
               onClick={shareTelegram}
-              className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 hover:bg-sky-100 transition-colors cursor-pointer"
+              className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 hover:bg-sky-100 transition-colors cursor-pointer"
               title="टेलीग्राम पर शेयर करें"
+              aria-label="टेलीग्राम पर शेयर करें"
             >
               <Send className="w-4 h-4" />
             </button>
             <button
+              type="button"
               onClick={shareFacebook}
-              className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 hover:bg-blue-100 transition-colors cursor-pointer"
+              className="hidden sm:flex min-w-[40px] min-h-[40px] items-center justify-center rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 hover:bg-blue-100 transition-colors cursor-pointer"
               title="फेसबुक पर शेयर करें"
+              aria-label="फेसबुक पर शेयर करें"
             >
               <Share2 className="w-4 h-4" />
             </button>
             <button
+              type="button"
               onClick={handleCopyLink}
-              className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-200 transition-colors cursor-pointer"
+              className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-200 transition-colors cursor-pointer"
               title="लिंक कॉपी करें"
+              aria-label="लिंक कॉपी करें"
             >
               {copiedLink ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4" />}
             </button>
             <button
+              type="button"
               onClick={() => window.print()}
-              className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-lg bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-200 transition-colors cursor-pointer"
+              className="hidden sm:flex min-w-[40px] min-h-[40px] items-center justify-center rounded-lg bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-200 transition-colors cursor-pointer"
               title="प्रिंट करें"
+              aria-label="प्रिंट करें"
             >
               <Printer className="w-4 h-4" />
             </button>
@@ -261,7 +309,6 @@ export const NewsArticleView: React.FC<NewsArticleViewProps> = ({ article, onBac
         const allImages = (article.galleryImages && article.galleryImages.length > 0)
           ? article.galleryImages
           : (article.mainImage ? [article.mainImage] : []);
-        const [activeImgIdx, setActiveImgIdx] = React.useState(0);
         const currentSrc = allImages[activeImgIdx] || article.mainImage;
 
         return (
@@ -372,6 +419,23 @@ export const NewsArticleView: React.FC<NewsArticleViewProps> = ({ article, onBac
               <span>{article.sourceName || 'स्रोत दस्तावेज़'}</span>
               <ExternalLink className="w-3 h-3" />
             </a>
+          </div>
+        )}
+        {article.tags && article.tags.length > 0 && (
+          <div className="pt-5 mt-6 border-t border-stone-200 dark:border-stone-800 font-sans no-print">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-sm">
+              <span className="font-bold text-stone-700 dark:text-stone-300 mr-1">संबंधित विषय:</span>
+              {article.tags.map((tag, i) => (
+                <button
+                  key={`${tag}-${i}`}
+                  type="button"
+                  onClick={() => handleTagClick(tag)}
+                  className="text-red-700 dark:text-red-400 hover:underline font-medium cursor-pointer"
+                >
+                  #{tag}
+                </button>
+              ))}
+            </div>
           </div>
         )}
       </article>

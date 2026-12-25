@@ -96,10 +96,10 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({
     return (
       <article
         onClick={handleOpen}
-        className="group cursor-pointer py-3 border-b border-stone-200 dark:border-stone-800 last:border-0"
+        className="group cursor-pointer py-3.5 border-b border-stone-200 dark:border-stone-800 last:border-0 active:bg-stone-100/60 dark:active:bg-stone-800/40 transition-colors"
       >
         <div className="flex items-center justify-between text-xs text-stone-500 dark:text-stone-400 mb-1">
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1.5 min-w-0 truncate">
             {article.district && (
               <>
                 <span className="font-bold text-red-700 dark:text-red-400">{article.district}</span>
@@ -112,29 +112,30 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({
           <button
             type="button"
             onClick={handleToggleSave}
-            className={`p-1 rounded transition-colors cursor-pointer ${
+            className={`min-w-[36px] min-h-[36px] -mr-2 flex items-center justify-center rounded-lg transition-colors cursor-pointer ${
               isSaved ? 'text-red-700 dark:text-red-400' : 'text-stone-400 hover:text-stone-700 dark:hover:text-stone-200'
             }`}
             title={isSaved ? 'सहेजा गया' : 'सहेजें'}
-            aria-label="Save article"
+            aria-label="खबर सहेजें"
           >
-            <Bookmark className={`w-3.5 h-3.5 ${isSaved ? 'fill-current' : ''}`} />
+            <Bookmark className={`w-4 h-4 ${isSaved ? 'fill-current' : ''}`} />
           </button>
         </div>
-        <h4 className="text-sm font-bold text-stone-900 dark:text-stone-100 group-hover:text-red-700 dark:group-hover:text-red-400 font-newspaper-headline leading-snug line-clamp-2 transition-colors">
+        <h4 className="text-[15px] font-bold text-stone-900 dark:text-stone-100 group-hover:text-red-700 dark:group-hover:text-red-400 font-newspaper-headline leading-snug line-clamp-2 transition-colors">
           {cleanTitle}
         </h4>
       </article>
     );
   }
 
+  // Mobile-first compact news row (text left + thumbnail right on phones; photo left on sm+ desktop)
   if (layout === 'horizontal') {
     return (
       <article
         onClick={handleOpen}
-        className="group cursor-pointer py-4 border-b border-stone-200 dark:border-stone-800 last:border-0 flex flex-col sm:flex-row gap-4 sm:gap-5"
+        className="group cursor-pointer py-4 border-b border-stone-200 dark:border-stone-800 last:border-0 flex flex-row-reverse sm:flex-row gap-3.5 sm:gap-5 active:opacity-85 transition-opacity"
       >
-        <div className="sm:w-52 md:w-60 shrink-0 aspect-16/10 overflow-hidden rounded-lg bg-stone-200 dark:bg-stone-800">
+        <div className="w-28 h-[84px] sm:w-52 sm:h-auto md:w-60 shrink-0 sm:aspect-16/10 overflow-hidden rounded-xl sm:rounded-lg bg-stone-200 dark:bg-stone-800 self-start">
           <SafeImage
             src={article.mainImage}
             alt={cleanTitle}
@@ -146,7 +147,7 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({
 
         <div className="flex-1 min-w-0 flex flex-col justify-between">
           <div>
-            <div className="flex flex-wrap items-center gap-1.5 text-xs text-stone-500 dark:text-stone-400 mb-1.5">
+            <div className="flex flex-wrap items-center gap-1.5 text-xs text-stone-500 dark:text-stone-400 mb-1">
               {article.district && (
                 <>
                   <span className="font-bold text-red-700 dark:text-red-400">{article.district}</span>
@@ -154,51 +155,56 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({
                 </>
               )}
               <span>{formatPublishedDate(article.publishedAt)}</span>
-              <span aria-hidden="true">·</span>
-              <span>{readTimeMinutes} मिनट पठन</span>
+              <span className="hidden sm:inline" aria-hidden="true">·</span>
+              <span className="hidden sm:inline">{readTimeMinutes} मिनट पठन</span>
             </div>
 
-            <h3 className="text-base sm:text-lg font-bold text-stone-950 dark:text-stone-50 group-hover:text-red-700 dark:group-hover:text-red-400 font-newspaper-headline leading-snug line-clamp-2 mb-1.5 transition-colors">
+            <h3 className="text-[15px] sm:text-lg font-bold text-stone-950 dark:text-stone-50 group-hover:text-red-700 dark:group-hover:text-red-400 font-newspaper-headline leading-snug line-clamp-3 sm:line-clamp-2 mb-1 sm:mb-1.5 transition-colors">
               {cleanTitle}
             </h3>
 
             {showSummary && (
-              <p className="text-sm text-stone-600 dark:text-stone-300 line-clamp-2 leading-relaxed">
+              <p className="hidden sm:block text-sm text-stone-600 dark:text-stone-300 line-clamp-2 leading-relaxed">
                 {cleanDesc}
               </p>
             )}
           </div>
 
-          <div className="flex items-center justify-end gap-3 mt-2.5 text-xs">
-            <button
-              type="button"
-              onClick={handleToggleSave}
-              className={`inline-flex items-center gap-1 font-semibold transition-colors cursor-pointer ${
-                isSaved ? 'text-red-700 dark:text-red-400' : 'text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white'
-              }`}
-            >
-              <Bookmark className={`w-3.5 h-3.5 ${isSaved ? 'fill-current' : ''}`} />
-              <span>{isSaved ? 'सहेजा गया' : 'सहेजें'}</span>
-            </button>
-            <button
-              type="button"
-              onClick={handleWhatsAppShare}
-              className="inline-flex items-center gap-1 font-semibold text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer"
-            >
-              <Share2 className="w-3.5 h-3.5" />
-              <span>व्हाट्सऐप</span>
-            </button>
+          <div className="flex items-center justify-between sm:justify-end gap-3 mt-1.5 sm:mt-2.5 text-xs">
+            <span className="sm:hidden text-stone-400">{readTimeMinutes} मिनट</span>
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={handleToggleSave}
+                className={`min-h-[36px] inline-flex items-center gap-1 font-semibold transition-colors cursor-pointer ${
+                  isSaved ? 'text-red-700 dark:text-red-400' : 'text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white'
+                }`}
+                aria-label="खबर सहेजें"
+              >
+                <Bookmark className={`w-3.5 h-3.5 ${isSaved ? 'fill-current' : ''}`} />
+                <span className="hidden sm:inline">{isSaved ? 'सहेजा गया' : 'सहेजें'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleWhatsAppShare}
+                className="min-h-[36px] inline-flex items-center gap-1 font-semibold text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer"
+                aria-label="व्हाट्सऐप पर भेजें"
+              >
+                <Share2 className="w-3.5 h-3.5" />
+                <span>भेजें</span>
+              </button>
+            </div>
           </div>
         </div>
       </article>
     );
   }
 
-  // Standard clean editorial card (image untouched by badge clutter)
+  // Standard clean editorial card (crisp rounded-xl on mobile, zero overlay clutter)
   return (
     <article
       onClick={handleOpen}
-      className="group cursor-pointer rounded-lg border border-stone-200 dark:border-stone-800 bg-white dark:bg-[#1B1A18] hover:border-stone-300 dark:hover:border-stone-700 transition-colors flex flex-col overflow-hidden"
+      className="group cursor-pointer rounded-xl sm:rounded-lg border border-stone-200 dark:border-stone-800 bg-white dark:bg-[#1B1A18] hover:border-stone-300 dark:hover:border-stone-700 active:scale-[0.995] transition-all flex flex-col overflow-hidden"
     >
       <div className="aspect-16/10 overflow-hidden bg-stone-200 dark:bg-stone-800">
         <SafeImage
@@ -212,7 +218,7 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({
 
       <div className="p-4 flex-1 flex flex-col justify-between">
         <div>
-          <div className="flex flex-wrap items-center gap-1.5 text-xs text-stone-500 dark:text-stone-400 mb-2">
+          <div className="flex flex-wrap items-center gap-1.5 text-xs text-stone-500 dark:text-stone-400 mb-1.5">
             {article.district && (
               <>
                 <span className="font-bold text-red-700 dark:text-red-400">{article.district}</span>
@@ -222,7 +228,7 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({
             <span>{formatPublishedDate(article.publishedAt)}</span>
           </div>
 
-          <h3 className="text-base sm:text-[17px] font-bold text-stone-950 dark:text-stone-50 group-hover:text-red-700 dark:group-hover:text-red-400 font-newspaper-headline leading-snug line-clamp-2 mb-2 transition-colors">
+          <h3 className="text-[16px] sm:text-[17px] font-bold text-stone-950 dark:text-stone-50 group-hover:text-red-700 dark:group-hover:text-red-400 font-newspaper-headline leading-snug line-clamp-2 mb-2 transition-colors">
             {cleanTitle}
           </h3>
 
@@ -233,27 +239,27 @@ export const ArticleCard: React.FC<ArticleCardProps> = ({
           )}
         </div>
 
-        <div className="flex items-center justify-between pt-3 mt-3 border-t border-stone-100 dark:border-stone-800 text-xs">
+        <div className="flex items-center justify-between pt-2.5 mt-3 border-t border-stone-100 dark:border-stone-800 text-xs">
           <span className="text-stone-500 dark:text-stone-400">{readTimeMinutes} मिनट पठन</span>
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={handleToggleSave}
-              className={`inline-flex items-center gap-1 font-semibold transition-colors cursor-pointer ${
+              className={`min-h-[38px] inline-flex items-center gap-1.5 font-semibold transition-colors cursor-pointer ${
                 isSaved ? 'text-red-700 dark:text-red-400' : 'text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white'
               }`}
               aria-label="सहेजें"
             >
-              <Bookmark className={`w-3.5 h-3.5 ${isSaved ? 'fill-current' : ''}`} />
+              <Bookmark className={`w-4 h-4 ${isSaved ? 'fill-current' : ''}`} />
               <span>{isSaved ? 'सहेजा गया' : 'सहेजें'}</span>
             </button>
             <button
               type="button"
               onClick={handleWhatsAppShare}
-              className="inline-flex items-center gap-1 font-semibold text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer"
+              className="min-h-[38px] inline-flex items-center gap-1.5 font-semibold text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer"
               aria-label="व्हाट्सऐप पर भेजें"
             >
-              <Share2 className="w-3.5 h-3.5" />
+              <Share2 className="w-4 h-4" />
               <span>भेजें</span>
             </button>
           </div>

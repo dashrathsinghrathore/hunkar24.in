@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/">
   <channel>
-    <title>हुंकार 24 (HUNKAR 24) – राजस्थान की बुलंद आवाज़</title>
+    <title>हुंकार 24 (HUNKAR 24) – राजस्थान व चूरू की ताज़ा खबरें</title>
     <link>https://hunkar24.in</link>
-    <description>राजस्थान एवं देश-विदेश का अग्रणी डिजिटल समाचार मंच - निष्पक्ष पत्रकारिता, ताज़ा खबरें और ग्राउंड रिपोर्ट।</description>
+    <description>चूरू, बीकानेर, सीकर, जयपुर और पूरे राजस्थान की ताज़ा खबरें, सरकारी योजनाएं, मंडी भाव व भर्ती अपडेट।</description>
     <language>hi</language>
-    <lastBuildDate>Sun, 08 Nov 2026 06:30:00 GMT</lastBuildDate>
+    <lastBuildDate>Thu, 24 Dec 2026 12:00:00 GMT</lastBuildDate>
     <atom:link href="https://hunkar24.in/rss.xml" rel="self" type="application/rss+xml" />
     <image>
       <url>https://hunkar24.in/assets/hunkar24-logo.png</url>
@@ -13,31 +13,130 @@
       <link>https://hunkar24.in</link>
     </image>
     <item>
-      <title><![CDATA[राजस्थान में सौर ऊर्जा नीति 2026 को मिली कैबिनेट मंजूरी, 50,000 किसानों को सोलर पंप पर सब्सिडी]]></title>
-      <link>https://hunkar24.in/news/rajasthan-solar-policy-2026</link>
-      <guid isPermaLink="true">https://hunkar24.in/news/rajasthan-solar-policy-2026</guid>
-      <pubDate>Sun, 08 Nov 2026 06:00:00 GMT</pubDate>
-      <description><![CDATA[राजस्थान मंत्रिमंडल की बैठक में राज्य सौर ऊर्जा नीति 2026 को औपचारिक मंजूरी मिल गई है। इससे कृषि क्षेत्र को दिन में निर्बाध बिजली उपलब्ध कराने में बड़ी मदद मिलेगी।]]></description>
-      <media:content url="https://images.unsplash.com/photo-1509391365360-2e959784a276?w=1200&amp;auto=format&amp;fit=crop&amp;q=80" medium="image" />
-      <category>राजस्थान</category>
+      <title><![CDATA[चूरू में कड़ाके की ठंड के बीच रैन बसेरों का औचक निरीक्षण, 24 से 26 दिसंबर को बारिश के आसार]]></title>
+      <link>https://hunkar24.in/news/churu-cold-wave-rain-basera-inspection-dec-2026</link>
+      <guid isPermaLink="true">https://hunkar24.in/news/churu-cold-wave-rain-basera-inspection-dec-2026</guid>
+      <pubDate>Wed, 23 Dec 2026 09:30:00 GMT</pubDate>
+      <description><![CDATA[शीतलहर से राहत के लिए चूरू पुराने बस स्टैंड और रतननगर के रैन बसेरों की व्यवस्थाओं की जांच की गई। मौसम विभाग ने 24 से 26 दिसंबर के बीच प्रदेश के कई जिलों में हल्की बारिश का अनुमान जताया है।]]></description>
+      <media:content url="https://hunkar24.in/assets/images/churu_winter_shelter_news_1798032274297.jpg" medium="image" />
+      <category>rajasthan</category>
     </item>
     <item>
-      <title><![CDATA[जयपुर-दिल्ली एक्सप्रेसवे पर इलेक्ट्रिक व्हीकल चार्जिंग कॉरिडोर का विस्तार, हर 25 किमी पर फास्ट चार्जर]]></title>
-      <link>https://hunkar24.in/news/jaipur-delhi-ev-corridor</link>
-      <guid isPermaLink="true">https://hunkar24.in/news/jaipur-delhi-ev-corridor</guid>
-      <pubDate>Sun, 08 Nov 2026 05:30:00 GMT</pubDate>
-      <description><![CDATA[नेशनल हाईवे अथॉरिटी ऑफ इंडिया (NHAI) ने दिल्ली-जयपुर एक्सप्रेसवे पर हरित ऊर्जा को बढ़ावा देने के उद्देश्य से नए 18 अल्ट्रा-फास्ट चार्जिंग स्टेशन स्थापित करने की घोषणा की।]]></description>
-      <media:content url="https://images.unsplash.com/photo-1558441719-f53e6d302324?w=1200&amp;auto=format&amp;fit=crop&amp;q=80" medium="image" />
-      <category>राजस्थान</category>
+      <title><![CDATA[राजस्थान के 91.83 लाख पेंशनधारकों को बड़ी राहत: 1 जनवरी से ₹1,450 मासिक पेंशन]]></title>
+      <link>https://hunkar24.in/news/rajasthan-pension-hike-1450-jan-2027</link>
+      <guid isPermaLink="true">https://hunkar24.in/news/rajasthan-pension-hike-1450-jan-2027</guid>
+      <pubDate>Wed, 23 Dec 2026 09:00:00 GMT</pubDate>
+      <description><![CDATA[राज्य सरकार ने सामाजिक सुरक्षा पेंशन में बढ़ोतरी का ऐलान किया है। 1 जनवरी 2027 से पात्र बुजुर्ग, विधवा व दिव्यांग पेंशनधारकों को हर महीने ₹1,450 सीधे बैंक खाते में मिलेंगे।]]></description>
+      <media:content url="https://hunkar24.in/assets/images/jaipur_heritage_winter_traffic_1798032274837.jpg" medium="image" />
+      <category>schemes</category>
     </item>
     <item>
-      <title><![CDATA[राजस्थान लोक सेवा आयोग (RPSC) ने 4,200 पदों पर निकाली नई भर्ती, आवेदन प्रक्रिया 15 नवंबर से शुरू]]></title>
-      <link>https://hunkar24.in/news/rpsc-recruitment-2026-announcement</link>
-      <guid isPermaLink="true">https://hunkar24.in/news/rpsc-recruitment-2026-announcement</guid>
-      <pubDate>Sun, 08 Nov 2026 04:45:00 GMT</pubDate>
-      <description><![CDATA[आरपीएससी ने युवाओं के लिए राज्य सेवा में विभिन्न रिक्तियों हेतु आधिकारिक विज्ञप्ति जारी की है। विस्तृत शैक्षणिक योग्यता व चयन प्रक्रिया की जानकारी आयोग की वेबसाइट पर उपलब्ध है।]]></description>
-      <media:content url="https://images.unsplash.com/photo-1434030216411-0b793f4b4173?w=1200&amp;auto=format&amp;fit=crop&amp;q=80" medium="image" />
-      <category>रोजगार</category>
+      <title><![CDATA[किसान रजिस्ट्री में राजस्थान देश में पहले स्थान पर, रबी फसल बीमा के लिए 31 दिसंबर तक मौका]]></title>
+      <link>https://hunkar24.in/news/rajasthan-farmer-registry-pmfby-rabi-deadline-2026</link>
+      <guid isPermaLink="true">https://hunkar24.in/news/rajasthan-farmer-registry-pmfby-rabi-deadline-2026</guid>
+      <pubDate>Wed, 23 Dec 2026 08:30:00 GMT</pubDate>
+      <description><![CDATA[एग्रीस्टैक किसान रजिस्ट्री में 94.80 लाख किसानों का पंजीकरण कर राजस्थान देश में अव्वल रहा। वहीं रबी फसल बीमा योजना में नाम जुड़वाने की आखिरी तारीख 31 दिसंबर तय की गई है।]]></description>
+      <media:content url="https://hunkar24.in/assets/images/rajasthan_farmers_rabi_crop_1798032275055.jpg" medium="image" />
+      <category>agriculture</category>
+    </item>
+    <item>
+      <title><![CDATA[चूरू में रन फॉर विकसित राजस्थान और खेलो राजस्थान गेम्स का शुभारंभ, युवाओं में दिखा जबरदस्त उत्साह]]></title>
+      <link>https://hunkar24.in/news/churu-run-for-viksit-rajasthan-khelo-games-2026</link>
+      <guid isPermaLink="true">https://hunkar24.in/news/churu-run-for-viksit-rajasthan-khelo-games-2026</guid>
+      <pubDate>Wed, 23 Dec 2026 08:00:00 GMT</pubDate>
+      <description><![CDATA[जिला स्टेडियम से नेचर पार्क तक निकाली गई जिला स्तरीय दौड़ में विद्यार्थियों, खिलाड़ियों और स्थानीय नागरिकों ने हिस्सा लिया। ग्रामीण क्षेत्रों की खेल प्रतिभाओं को मंच मिलेगा।]]></description>
+      <media:content url="https://hunkar24.in/assets/images/rajasthan_run_games_news_1798032274516.jpg" medium="image" />
+      <category>sports</category>
+    </item>
+    <item>
+      <title><![CDATA[RPSC RAS प्री-2026 का परिणाम जारी: 12,700 से ज्यादा अभ्यर्थी मुख्य परीक्षा के लिए सफल]]></title>
+      <link>https://hunkar24.in/news/rpsc-ras-pre-2026-result-declared</link>
+      <guid isPermaLink="true">https://hunkar24.in/news/rpsc-ras-pre-2026-result-declared</guid>
+      <pubDate>Wed, 23 Dec 2026 07:30:00 GMT</pubDate>
+      <description><![CDATA[राजस्थान लोक सेवा आयोग ने RAS प्रारंभिक परीक्षा 2026 का परिणाम घोषित कर दिया है। वहीं व्याख्याता (विशेष शिक्षा) परीक्षा की उत्तर कुंजी पर 24 दिसंबर तक ऑनलाइन आपत्ति दर्ज कराई जा सकती है।]]></description>
+      <media:content url="https://hunkar24.in/assets/images/rajasthan_youth_exam_study_1798032277219.jpg" medium="image" />
+      <category>jobs</category>
+    </item>
+    <item>
+      <title><![CDATA[कप्तान स्मृति मंधाना का शानदार 19वां वनडे शतक, साउथ अफ्रीका के खिलाफ रचा नया इतिहास]]></title>
+      <link>https://hunkar24.in/news/smriti-mandhana-19th-century-record-south-africa</link>
+      <guid isPermaLink="true">https://hunkar24.in/news/smriti-mandhana-19th-century-record-south-africa</guid>
+      <pubDate>Wed, 23 Dec 2026 07:00:00 GMT</pubDate>
+      <description><![CDATA[भारतीय महिला क्रिकेट टीम की कप्तान स्मृति मंधाना ने तीसरे वनडे मैच में बेहतरीन शतकीय पारी खेलकर अंतरराष्ट्रीय क्रिकेट में नया कीर्तिमान अपने नाम किया।]]></description>
+      <media:content url="https://hunkar24.in/assets/images/india_sports_cricket_victory_1798032276137.jpg" medium="image" />
+      <category>sports</category>
+    </item>
+    <item>
+      <title><![CDATA[चूरू कोर्ट का बड़ा फैसला: 336 किलो डोडा पोस्त तस्करी में दो दोषियों को 14-14 साल की सजा]]></title>
+      <link>https://hunkar24.in/news/churu-court-14-year-sentence-doda-post-case-2026</link>
+      <guid isPermaLink="true">https://hunkar24.in/news/churu-court-14-year-sentence-doda-post-case-2026</guid>
+      <pubDate>Wed, 23 Dec 2026 06:45:00 GMT</pubDate>
+      <description><![CDATA[अपर जिला एवं सेशन न्यायालय चूरू ने मादक पदार्थ तस्करी के मामले में कड़ा निर्णय सुनाते हुए दोनों दोषियों पर डेढ़-डेढ़ लाख रुपये का जुर्माना भी लगाया है।]]></description>
+      <media:content url="https://hunkar24.in/assets/images/churu_winter_shelter_news_1798032274297.jpg" medium="image" />
+      <category>crime</category>
+    </item>
+    <item>
+      <title><![CDATA[सीकर और फतेहपुर में शीतलहर का तीखा असर, फसलों को पाले से बचाने की सलाह जारी]]></title>
+      <link>https://hunkar24.in/news/sikar-fatehpur-cold-wave-crop-frost-advisory-2026</link>
+      <guid isPermaLink="true">https://hunkar24.in/news/sikar-fatehpur-cold-wave-crop-frost-advisory-2026</guid>
+      <pubDate>Wed, 23 Dec 2026 06:20:00 GMT</pubDate>
+      <description><![CDATA[शेखावाटी अंचल के फतेहपुर और सीकर क्षेत्र में रात का तापमान तेजी से लुढ़कने से सर्दी बढ़ गई है। कृषि विशेषज्ञों ने सरसों व सब्जी उत्पादकों को हल्की सिंचाई करने की सलाह दी है।]]></description>
+      <media:content url="https://hunkar24.in/assets/images/rajasthan_farmers_rabi_crop_1798032275055.jpg" medium="image" />
+      <category>rajasthan</category>
+    </item>
+    <item>
+      <title><![CDATA[जयपुर में नववर्ष व पर्यटन भीड़ के लिए विशेष ट्रैफिक प्लान लागू, JDA में फिर शुरू हुई खुली जनसुनवाई]]></title>
+      <link>https://hunkar24.in/news/jaipur-new-year-traffic-plan-jda-open-hearing-2026</link>
+      <guid isPermaLink="true">https://hunkar24.in/news/jaipur-new-year-traffic-plan-jda-open-hearing-2026</guid>
+      <pubDate>Wed, 23 Dec 2026 06:00:00 GMT</pubDate>
+      <description><![CDATA[आमेर किला और हवामहल क्षेत्र में भारी पर्यटक आवागमन को देखते हुए नया यातायात प्रबंधन लागू किया गया है। साथ ही JDA ने अनिवार्य ई-पास व्यवस्था खत्म कर खुली जनसुनवाई शुरू की है।]]></description>
+      <media:content url="https://hunkar24.in/assets/images/jaipur_heritage_winter_traffic_1798032274837.jpg" medium="image" />
+      <category>rajasthan</category>
+    </item>
+    <item>
+      <title><![CDATA[नई REET विज्ञप्ति के इंतजार में राजस्थान के 9 लाख B.Ed और BSTC अभ्यर्थी]]></title>
+      <link>https://hunkar24.in/news/rajasthan-reet-new-notification-wait-9-lakh-candidates-2026</link>
+      <guid isPermaLink="true">https://hunkar24.in/news/rajasthan-reet-new-notification-wait-9-lakh-candidates-2026</guid>
+      <pubDate>Wed, 23 Dec 2026 05:40:00 GMT</pubDate>
+      <description><![CDATA[शिक्षक बनने की तैयारी कर रहे प्रदेश के करीब 9 लाख अभ्यर्थी नई रीट पात्रता परीक्षा की घोषणा की प्रतीक्षा कर रहे हैं। युवाओं ने जल्द परीक्षा कैलेंडर जारी करने की मांग उठाई है।]]></description>
+      <media:content url="https://hunkar24.in/assets/images/rajasthan_youth_exam_study_1798032277219.jpg" medium="image" />
+      <category>education</category>
+    </item>
+    <item>
+      <title><![CDATA[खेत में डिग्गी निर्माण पर ₹3.40 लाख और पाइपलाइन पर ₹18,000 तक अनुदान, राज किसान साथी पर करें आवेदन]]></title>
+      <link>https://hunkar24.in/news/rajasthan-diggi-pipeline-subsidy-rajkisan-portal-2026</link>
+      <guid isPermaLink="true">https://hunkar24.in/news/rajasthan-diggi-pipeline-subsidy-rajkisan-portal-2026</guid>
+      <pubDate>Wed, 23 Dec 2026 05:20:00 GMT</pubDate>
+      <description><![CDATA[सिंचाई जल की बचत के लिए राज्य सरकार लघु व सीमांत किसानों को डिग्गी और भूमिगत पाइपलाइन पर सीधा अनुदान दे रही है। ऑनलाइन आवेदन प्रक्रिया पूरी तरह पारदर्शी है।]]></description>
+      <media:content url="https://hunkar24.in/assets/images/bikaner_mandi_groundnuts_1794310192901.jpg" medium="image" />
+      <category>schemes</category>
+    </item>
+    <item>
+      <title><![CDATA[प्रधानमंत्री मोदी का हापुड़ दौरा: चौधरी चरण सिंह की प्रतिमा का अनावरण, किसान कल्याण पर दिया जोर]]></title>
+      <link>https://hunkar24.in/news/pm-modi-hapur-visit-chaudhary-charan-singh-2026</link>
+      <guid isPermaLink="true">https://hunkar24.in/news/pm-modi-hapur-visit-chaudhary-charan-singh-2026</guid>
+      <pubDate>Wed, 23 Dec 2026 05:00:00 GMT</pubDate>
+      <description><![CDATA[पूर्व प्रधानमंत्री चौधरी चरण सिंह की 125वीं जयंती के अवसर पर हापुड़ में आयोजित कार्यक्रम में पीएम मोदी ने उनकी प्रतिमा का अनावरण किया और ग्रामीण अर्थव्यवस्था की मजबूती पर जोर दिया।]]></description>
+      <media:content url="https://hunkar24.in/assets/images/rajasthan_farmers_rabi_crop_1798032275055.jpg" medium="image" />
+      <category>national</category>
+    </item>
+    <item>
+      <title><![CDATA[संसद में एनसीटी बिल पारित; सांसद निधि से अब खरीदी जा सकेंगी सरकारी रोडवेज बसें]]></title>
+      <link>https://hunkar24.in/news/parliament-nct-bill-passed-mplads-state-buses-2026</link>
+      <guid isPermaLink="true">https://hunkar24.in/news/parliament-nct-bill-passed-mplads-state-buses-2026</guid>
+      <pubDate>Wed, 23 Dec 2026 04:30:00 GMT</pubDate>
+      <description><![CDATA[संसद के शीतकालीन सत्र में लोकसभा से एनसीटी बिल पारित हुआ। वहीं एक अहम फैसले में केंद्र सरकार ने सांसद निधि (MPLADS) से राज्य परिवहन निगमों की बसें खरीदने के प्रस्ताव को मंजूरी दी।]]></description>
+      <media:content url="https://hunkar24.in/assets/images/jaipur_heritage_winter_traffic_1798032274837.jpg" medium="image" />
+      <category>national</category>
+    </item>
+    <item>
+      <title><![CDATA[उत्तर भारत में घने कोहरे से हवाई व रेल यातायात प्रभावित, दिल्ली में वायु गुणवत्ता गंभीर स्तर पर]]></title>
+      <link>https://hunkar24.in/news/north-india-dense-fog-flights-delayed-delhi-aqi-2026</link>
+      <guid isPermaLink="true">https://hunkar24.in/news/north-india-dense-fog-flights-delayed-delhi-aqi-2026</guid>
+      <pubDate>Wed, 23 Dec 2026 04:00:00 GMT</pubDate>
+      <description><![CDATA[घने कोहरे के कारण दिल्ली एयरपोर्ट पर दृश्यता कम होने से कई उड़ानें प्रभावित हुईं। इसका असर राजस्थान आने-जाने वाली ट्रेनों और सड़क यातायात पर भी देखने को मिल रहा है।]]></description>
+      <media:content url="https://hunkar24.in/assets/images/churu_winter_shelter_news_1798032274297.jpg" medium="image" />
+      <category>national</category>
     </item>
   </channel>
 </rss>

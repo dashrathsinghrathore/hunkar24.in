@@ -387,7 +387,7 @@ const NewsAppContent: React.FC = () => {
 
   // Public News Portal View — Clean real Hindi newspaper broadsheet
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8F7F4] dark:bg-[#121211] text-[#1A1918] dark:text-stone-100 transition-colors pb-16 sm:pb-0">
+    <div className="min-h-screen flex flex-col bg-[#F8F7F4] dark:bg-[#121211] text-[#1A1918] dark:text-stone-100 transition-colors pb-[76px] sm:pb-0">
       {/* Main Desktop / Mobile Header */}
       <MainHeader onOpenMobileMenu={() => setIsMobileMenuOpen(true)} />
 
